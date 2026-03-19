@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpeakWell - Help & Support</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-light: #818CF8;
+            --primary-dark: #3730A3;
+            --bg-color: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --sidebar-width: 260px;
+            --error: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-main); min-height: 100vh; display: flex; overflow-x: hidden; }
+
+        .main-wrapper { flex: 1; margin-left: var(--sidebar-width); display: flex; flex-direction: column; min-height: 100vh; }
+        .content { padding: 40px; flex: 1; max-width: 1000px; margin: 0 auto; width: 100%; }
+        .back-link { display: inline-flex; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: 700; color: var(--primary); text-decoration: none; margin-bottom: 32px; }
+
+        .header-title h1 { font-size: 2.2rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 8px; }
+        .header-subtitle { color: var(--text-muted); font-size: 1.1rem; margin-bottom: 48px; }
+
+        .section-title { font-size: 1.6rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+        .faq-section { margin-bottom: 60px; }
+        
+        .accordion { display: flex; flex-direction: column; gap: 12px; }
+        .accordion-item { background: var(--surface); border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; transition: all 0.3s ease; }
+        .accordion-item:hover { border-color: var(--primary-light); box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .accordion-item.active { border-color: var(--primary); box-shadow: 0 10px 20px rgba(79, 70, 229, 0.05); }
+
+        .accordion-header { padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .accordion-header h4 { font-size: 1.05rem; font-weight: 700; color: var(--text-main); }
+        .accordion-icon { font-size: 1.2rem; color: var(--primary); transition: transform 0.3s ease; font-weight: 800; }
+        .accordion-item.active .accordion-icon { transform: rotate(180deg); }
+
+        .accordion-panel { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; background: #fafbff; }
+        .accordion-content { padding: 0 24px 24px 24px; font-size: 0.95rem; line-height: 1.6; color: var(--text-muted); border-top: 1px solid transparent; }
+        .accordion-item.active .accordion-content { border-top-color: #f1f5f9; }
+
+        .support-cta { background: var(--surface); border-radius: 24px; padding: 40px; text-align: center; border: 1px dashed var(--primary-light); margin-top: 20px; }
+        .support-cta h2 { font-size: 1.5rem; margin-bottom: 12px; font-weight: 800; color: var(--text-main); }
+        .support-cta p { color: var(--text-muted); margin-bottom: 24px; }
+        .contact-buttons { display: flex; gap: 16px; justify-content: center; }
+        .btn { padding: 14px 28px; border-radius: 12px; font-weight: 700; text-decoration: none; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3); }
+        .btn-secondary { background: #f1f5f9; color: var(--text-main); }
+        .btn-secondary:hover { background: #e2e8f0; }
+
+        @media (max-width: 768px) {
+            .main-wrapper { margin-left: 0; }
+            .content { padding: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <main class="content">
+            <a href="settings.html" class="back-link">← Back to Settings</a>
+
+            <div class="header-title">
+                <h1>Help & Support</h1>
+            </div>
+            <p class="header-subtitle">Find answers to common questions and technical help for SpeakWell.</p>
+
+            <section class="faq-section">
+                <div class="section-title"><span>📘</span> Frequently Asked Questions</div>
+                <div class="accordion">
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <h4>What is SpeakWell?</h4>
+                            <span class="accordion-icon">▾</span>
+                        </div>
+                        <div class="accordion-panel">
+                            <div class="accordion-content">SpeakWell is an AI-powered speech training platform that helps users improve pronunciation, clarity, and confidence through guided speaking exercises.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="support-cta">
+                <h2>Still have questions?</h2>
+                <p>Our support team is here to help you on your journey to better communication.</p>
+                <div class="contact-buttons">
+                    <a href="mailto:aispeakwell@gmail.com" class="btn btn-primary">Contact Support</a>
+                    <a href="chatbot.html" class="btn btn-secondary">Chat with AI</a>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const accordionHeaders = document.querySelectorAll('.accordion-header');
+        accordionHeaders.forEach(header => {
+            header.addEventListener('click', function() {
+                const item = this.parentElement;
+                const panel = this.nextElementSibling;
+                item.classList.toggle('active');
+                if (panel.style.maxHeight) {
+                    panel.style.maxHeight = null;
+                } else {
+                    panel.style.maxHeight = panel.scrollHeight + "px";
+                }
+            });
+        });
+    </script>
+</body>
+</html>
