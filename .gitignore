@@ -48,8 +48,3 @@ yarn-error.log*
 out/
 .vercel
 .vscode/
-
-# --- Databases ---
-*.db
-*.sqlite
-speakwell.sql
