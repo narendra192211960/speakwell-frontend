@@ -113,13 +113,13 @@
     <div class="main-wrapper">
         <main class="content">
             <header class="page-header" style="margin-bottom: 32px;">
-                <h1 style="font-size: 2.5rem; font-weight: 800; color: var(--primary-dark);">Practice Planner</h1>
-                <p style="color: var(--text-muted);">Schedule your daily rehabilitation sessions.</p>
+                <h1 style="font-size: 2.5rem; font-weight: 800; color: var(--primary-dark);">Schedule</h1>
+                <p style="color: var(--text-muted);">Manage your practice sessions and reminders</p>
             </header>
             
             <div class="current-time-card shadow">
-                <div id="displayTime" style="font-size: 3rem; font-weight: 800;">12:00 PM</div>
-                <div id="displayDate" style="font-size: 1.1rem; opacity: 0.8; font-weight: 600;">Friday, Feb 13, 2026</div>
+                <div id="displayTime" style="font-size: 3rem; font-weight: 800;"></div>
+                <div id="displayDate" style="font-size: 1.1rem; opacity: 0.8; font-weight: 600;"></div>
             </div>
 
             <div class="schedule-layout">
@@ -292,7 +292,8 @@
                 
                 if (selectedDateStr === getLocalDateStr(nowClock) && nowClock.getMinutes() === 0 && nowClock.getSeconds() === 0) { renderTimeSlots(); }
             }
-            setInterval(updateClock, 1000); updateClock();
+            updateClock();
+            setInterval(updateClock, 1000);
 
             loadSchedules();
             async function loadSchedules() { 
@@ -309,7 +310,7 @@
                 list.sort((a,b) => new Date(a.date + ' ' + a.time) - new Date(b.date + ' ' + b.time));
                 list.forEach(item => {
                     const row = document.createElement('div'); row.className = 'time-slot';
-                    row.innerHTML = `<div><div style="font-weight:700;">${item.date}</div><div style="font-size:0.85rem; color: var(--text-muted);">${item.time}</div></div><button class="delete-slot" data-id="${item.id}">×</button>`;
+                    row.innerHTML = `<div><div style="font-weight:700;">${item.date}</div><div style="font-size:1rem; color: var(--text-muted);">${item.time}</div></div><button class="delete-slot" data-id="${item.id}">×</button>`;
                     container.appendChild(row);
                 });
                 container.querySelectorAll('.delete-slot').forEach(btn => { btn.onclick = () => deleteItem(btn.dataset.id); });

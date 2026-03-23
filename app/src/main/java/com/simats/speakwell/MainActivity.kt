@@ -26,6 +26,7 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 import com.simats.speakwell.api.RetrofitClient
+import com.simats.speakwell.api.models.GetProfileResponse
 import java.util.Calendar
 
 class MainActivity : AppCompatActivity() {
@@ -87,6 +88,40 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         updateGreeting()
+        syncUserProfile()
+    }
+
+    private fun syncUserProfile() {
+        val sharedPrf = getSharedPreferences("SpeakWellPrefs", MODE_PRIVATE)
+        val userId = sharedPrf.getInt("pref_id", -1)
+        if (userId == -1) return
+
+        RetrofitClient.instance.getProfile(userId).enqueue(object : Callback<GetProfileResponse> {
+            override fun onResponse(call: Call<GetProfileResponse>, response: Response<GetProfileResponse>) {
+                val body = response.body()
+                if (response.isSuccessful && body?.status == "success" && body.user != null) {
+                    val user = body.user
+                    // Update local storage with fresh data
+                    with(sharedPrf.edit()) {
+                        putString("pref_name", user.name)
+                        putString("pref_email", user.email)
+                        putString("pref_phone", user.phone_number ?: "")
+                        putString("pref_age", user.age ?: "")
+                        if (user.profile_picture != null) {
+                            putString("pref_profile_picture", user.profile_picture)
+                        } else {
+                            remove("pref_profile_picture")
+                        }
+                        apply()
+                    }
+                    // Refresh UI implicitly after sync arrives
+                    updateGreeting()
+                }
+            }
+            override fun onFailure(call: Call<GetProfileResponse>, t: Throwable) {
+                // Silently fail if network is down; we'll rely on the cache
+            }
+        })
     }
 
     private fun updateGreeting() {

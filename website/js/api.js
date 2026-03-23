@@ -1,5 +1,6 @@
 // Use the provided desktop IP address for the backend
-const BASE_URL = 'http://10.73.250.173:5000/';
+const BASE_URL = 'http://10.196.124.173:5000/';
+window.BASE_URL = BASE_URL;
 
 const API = {
     async post(endpoint, data = {}) {
@@ -11,6 +12,7 @@ const API = {
                 },
                 body: JSON.stringify(data),
             });
+            if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
             return await response.json();
         } catch (error) {
             console.error(`API Post Error (${endpoint}):`, error);
@@ -18,17 +20,24 @@ const API = {
         }
     },
 
+    getHeaders() {
+        return {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        };
+    },
+
     async get(endpoint) {
         try {
             const response = await fetch(`${BASE_URL}${endpoint}`, {
                 method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
+                headers: this.getHeaders(),
+                cache: 'no-cache'
             });
+            if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
             return await response.json();
         } catch (error) {
-            console.error(`API Get Error (${endpoint}):`, error);
+            console.error(`API GET Error (${endpoint}):`, error);
             throw error;
         }
     },
@@ -51,10 +60,11 @@ const API = {
     // Practice & Progress
     getExercises: () => API.get('get_exercises'),
     getExerciseStats: (userId) => API.get(`get_exercise_stats/${userId}`),
-    saveAttempt: (userId, sessionId, expected, actual, score, feedback) => 
+    saveAttempt: (userId, sessionId, exerciseName, expected, actual, score, feedback) => 
         API.post('save_attempt', { 
             user_id: userId, 
             session_id: sessionId, 
+            exercise_name: exerciseName,
             expected_sentence: expected, 
             recognized_text: actual, 
             accuracy: score, 
@@ -103,6 +113,10 @@ const API = {
             console.error('API Upload Error:', error);
             throw error;
         }
+    },
+
+    async removeProfilePicture(userId) {
+        return API.post('remove_profile_picture', { user_id: userId });
     }
 };
 

@@ -24,6 +24,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import com.simats.speakwell.api.RetrofitClient
 import com.simats.speakwell.api.models.UpdateProfileRequest
 import com.simats.speakwell.api.models.UpdateProfileResponse
+import com.simats.speakwell.api.models.GetProfileResponse
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
@@ -390,6 +391,43 @@ class PersonalInfoActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         updateProfileImage()
+        syncUserProfile()
+    }
+
+    private fun syncUserProfile() {
+        val sharedPrf = getSharedPreferences("SpeakWellPrefs", Context.MODE_PRIVATE)
+        val userId = sharedPrf.getInt("pref_id", -1)
+        if (userId == -1) return
+
+        RetrofitClient.instance.getProfile(userId).enqueue(object : Callback<GetProfileResponse> {
+            override fun onResponse(call: Call<GetProfileResponse>, response: Response<GetProfileResponse>) {
+                val body = response.body()
+                if (response.isSuccessful && body?.status == "success" && body.user != null) {
+                    val user = body.user
+                    // Update local storage with fresh data
+                    with(sharedPrf.edit()) {
+                        putString("pref_name", user.name)
+                        putString("pref_email", user.email)
+                        putString("pref_phone", user.phone_number ?: "")
+                        putString("pref_age", user.age ?: "")
+                        if (user.profile_picture != null) {
+                            putString("pref_profile_picture", user.profile_picture)
+                        } else {
+                            remove("pref_profile_picture")
+                        }
+                        apply()
+                    }
+                    // Only refresh UI if we are NOT in edit mode
+                    if (!isEditMode) {
+                        loadPersonalInformation()
+                        updateProfileImage()
+                    }
+                }
+            }
+            override fun onFailure(call: Call<GetProfileResponse>, t: Throwable) {
+                // Silently fail if network is down
+            }
+        })
     }
 
     private fun updateProfileImage() {
@@ -438,9 +476,13 @@ class PersonalInfoActivity : AppCompatActivity() {
             override fun onResponse(call: Call<com.simats.speakwell.api.models.UploadProfilePictureResponse>, response: Response<com.simats.speakwell.api.models.UploadProfilePictureResponse>) {
                 val body = response.body()
                 if (response.isSuccessful && body?.status == "success" && body.profile_picture_url != null) {
-                    val url = body.profile_picture_url.replace("0.0.0.0", "10.73.250.173")
-                    sharedPrf.edit().putString("pref_profile_picture", url).apply()
+                    val url = body.profile_picture_url.replace("0.0.0.0", "10.196.124.173")
+                    sharedPrf.edit().putString("pref_profile_picture", url).commit()
+                    
+                    // Clear the image view first to avoid showing the old local image if Glide takes a moment
+                    ivBigProfilePic.setImageDrawable(null)
                     updateProfileImage()
+                    
                     Toast.makeText(this@PersonalInfoActivity, "Profile picture updated successfully!", Toast.LENGTH_SHORT).show()
                 } else {
                     Toast.makeText(this@PersonalInfoActivity, "Failed to upload: ${body?.message}", Toast.LENGTH_SHORT).show()

@@ -140,14 +140,14 @@
 
         .feature-card span {
             display: block;
-            font-size: 0.85rem;
+            font-size: 1rem;
             font-weight: 700;
             color: var(--text-main);
             line-height: 1.3;
         }
 
         .footer-info {
-            font-size: 0.85rem;
+            font-size: 1rem;
             color: var(--text-muted);
             line-height: 1.6;
         }
@@ -436,10 +436,16 @@
             const alert = document.getElementById('alert');
             const btn = document.getElementById('loginBtn');
             
-            if (!Validation.email(email)) {
-                showAlert('Please enter a valid email address.', 'error');
+            if (!email || !password) {
+                showAlert('must enter all required fields', 'error');
                 return;
             }
+
+            if (!Validation.email(email)) {
+                showAlert('Invalid email format. Please enter a valid email address', 'error');
+                return;
+            }
+
 
             try {
                 btn.disabled = true;

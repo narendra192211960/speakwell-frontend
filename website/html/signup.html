@@ -152,14 +152,14 @@
 
         .feature-card span {
             display: block;
-            font-size: 0.85rem;
+            font-size: 1rem;
             font-weight: 700;
             color: var(--text-main);
             line-height: 1.3;
         }
 
         .footer-info {
-            font-size: 0.85rem;
+            font-size: 1rem;
             color: var(--text-muted);
             line-height: 1.6;
         }
@@ -566,22 +566,24 @@
         // Generate OTP
         document.getElementById('generateOtpBtn').addEventListener('click', async function() {
             const email = document.getElementById('email').value;
+            if (!email) return showAlert('must enter all required fields', 'error');
             if (!Validation.email(email)) {
-                return showAlert('Please enter a valid email address.', 'error');
+                return showAlert('Invalid email format. Please enter a valid email address', 'error');
             }
 
             try {
                 this.disabled = true;
-                this.textContent = 'Sending...';
+                this.textContent = 'Sending OTP...';
                 const response = await API.sendOtp(email);
                 
                 if (response.status === 'success') {
                     document.getElementById('otpSection').style.display = 'block';
-                    showAlert('OTP sent successfully to your email.', 'success');
+                    showAlert('OTP sent successfully', 'success');
                     startTimer(300); // 5 minutes
                     this.style.display = 'none';
                 } else {
                     showAlert(response.message || 'Failed to send OTP.', 'error');
+
                     this.disabled = false;
                     this.textContent = 'Generate OTP';
                 }
@@ -613,9 +615,10 @@
                     document.getElementById('otpInput').disabled = true;
                     this.textContent = 'Verified';
                     this.classList.replace('btn-verify', 'btn-success'); // conceptual
-                    showAlert('Email verified successfully!', 'success');
+                    showAlert('OTP Verified Successfully', 'success');
                 } else {
                     showAlert(response.message || 'Incorrect OTP.', 'error');
+
                     this.disabled = false;
                     this.textContent = 'Verify';
                 }
@@ -639,19 +642,33 @@
                 confirm: document.getElementById('confirm-password').value
             };
 
+            if (!details.name || !details.email || !details.password || !details.confirm) {
+                return showAlert('must enter all required fields', 'error');
+            }
+
+
             // Validations
             if (!Validation.name(details.name)) return showAlert('Name must be at least 2 characters.', 'error');
-            if (!Validation.email(details.email)) return showAlert('Invalid email format.', 'error');
+            if (!Validation.email(details.email)) return showAlert('Invalid email format. Please enter a valid email address', 'error');
             
             // Stricter phone validation to match backend [6-9]\d{9}
             const phoneClean = details.phone.replace(/\s+/g, '');
-            if (!/^[6-9]\d{9}$/.test(phoneClean)) {
-                return showAlert('Phone number must be 10 digits starting with 6-9.', 'error');
+            if (phoneClean && (phoneClean.length !== 10 || !/^[6-9]\d{9}$/.test(phoneClean))) {
+                return showAlert('Please enter a valid phone number', 'error');
             }
 
-            if (!Validation.age(details.age)) return showAlert('Please enter a valid age (1-120).', 'error');
-            if (!Validation.password(details.password)) return showAlert('Password must be at least 6 characters.', 'error');
+            if (details.age && !Validation.age(details.age)) return showAlert('Please enter a valid age (1-120).', 'error');
+            
+            const hasUpperCase = /[A-Z]/.test(details.password);
+            const hasNumber = /[0-9]/.test(details.password);
+            const hasSpecialChar = /[^A-Za-z0-9]/.test(details.password);
+
+            if (details.password.length < 8 || !hasUpperCase || !hasNumber || !hasSpecialChar) {
+                return showAlert('Password must be at least 8 characters long and include at least one uppercase letter, one number, and one special character.', 'error');
+            }
+
             if (details.password !== details.confirm) return showAlert('Passwords do not match.', 'error');
+
             
             if (!isOtpVerified) {
                 return showAlert('Please verify your email with OTP first.', 'error');
@@ -660,9 +677,10 @@
             const btn = document.getElementById('signupBtn');
             try {
                 btn.disabled = true;
-                btn.textContent = 'Creating Account...';
+                btn.textContent = 'Creating account...';
                 
                 const response = await API.signup(details.name, details.email, phoneClean, details.age, details.password);
+
                 
                 if (response.status === 'success') {
                     showAlert('Account created! Redirecting to login...', 'success');

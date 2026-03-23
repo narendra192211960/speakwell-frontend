@@ -10,7 +10,7 @@ import java.util.concurrent.TimeUnit
  * specialized Retrofit client for Gemini API.
  */
 object GeminiRetrofitClient {
-    private const val BASE_URL = "http://10.73.250.173:5000/"
+    private const val BASE_URL = "http://10.196.124.173:5000/"
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BODY

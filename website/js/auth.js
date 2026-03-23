@@ -18,8 +18,22 @@ const Auth = {
     },
 
     // Session helper
-    getUserId: () => localStorage.getItem('user_id'),
-    getUserName: () => localStorage.getItem('user_name')
+    getUserId: () => {
+        const id = localStorage.getItem('user_id');
+        if (id) return id;
+        try {
+            const userData = JSON.parse(localStorage.getItem('user_data'));
+            return userData ? (userData.id || userData.user_id) : null;
+        } catch(e) { return null; }
+    },
+    getUserName: () => {
+        const name = localStorage.getItem('user_name');
+        if (name) return name;
+        try {
+            const userData = JSON.parse(localStorage.getItem('user_data'));
+            return userData ? userData.name : null;
+        } catch(e) { return null; }
+    }
 };
 
 // Auto-redirect if trying to access home while logged out

@@ -24,9 +24,10 @@ const Router = {
         // Handle browser back/forward
         window.addEventListener('popstate', (e) => {
             if (e.state && e.state.page) {
-                this.loadPage(e.state.page, false);
+                this.loadPage(e.state.page, false, e.state);
             }
         });
+
 
         // Logout listener
         const logoutBtn = document.getElementById('logoutBtn');
@@ -47,7 +48,11 @@ const Router = {
     },
 
     navigate(page, isInitial = false) {
-        if (this.currentPage === page && !isInitial) return;
+        if (this.currentPage === page && !isInitial) {
+            // Trigger an event to allow the current page to reset/refresh
+            window.dispatchEvent(new CustomEvent('pageLoaded', { detail: { page: this.currentPage, renav: true } }));
+            return;
+        }
         
         this.loadPage(page, !isInitial);
         
@@ -63,9 +68,11 @@ const Router = {
 
     cache: {},
 
-    async loadPage(page, pushState = true) {
-        if (this.currentPage === page && !pushState) return;
+    async loadPage(page, pushState = true, state = null) {
+        if (this.currentPage === page && !pushState && !state) return;
         this.currentPage = page;
+        this.currentState = state;
+
         
         // Check cache first for immediate load
         if (this.cache[page]) {
@@ -145,16 +152,25 @@ const Router = {
             };
         });
 
-        window.dispatchEvent(new CustomEvent('pageLoaded', { detail: { page: this.currentPage } }));
+        window.dispatchEvent(new CustomEvent('pageLoaded', { 
+            detail: { 
+                page: this.currentPage, 
+                state: this.currentState 
+            } 
+        }));
+
     },
 
     updateHistory(page, pushState) {
         if (pushState) {
             const url = new URL(window.location);
             url.searchParams.set('page', page);
-            window.history.pushState({ page }, '', url);
+            const state = { page };
+            this.currentState = state; // Track current state locally
+            window.history.pushState(state, '', url);
         }
     },
+
 
     showLoader() {
         if (this.loader) this.loader.style.display = 'block';

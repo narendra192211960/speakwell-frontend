@@ -150,8 +150,8 @@ class PlanActivity : AppCompatActivity() {
         val sharedPreferences = getSharedPreferences("SpeakWellPrefs", MODE_PRIVATE)
         val userId = sharedPreferences.getInt("pref_id", -1)
         
-        if (userId == -1) {
-            Toast.makeText(this, "User session expired. Please login again.", Toast.LENGTH_SHORT).show()
+        if (userId <= 0) {
+            Toast.makeText(this, "Session expired. Please logout and login again.", Toast.LENGTH_LONG).show()
             return
         }
 
@@ -200,7 +200,7 @@ class PlanActivity : AppCompatActivity() {
     private fun loadUpcomingSessions() {
         val sharedPreferences = getSharedPreferences("SpeakWellPrefs", MODE_PRIVATE)
         val userId = sharedPreferences.getInt("pref_id", -1)
-        if (userId == -1) return
+        if (userId <= 0) return
 
         RetrofitClient.instance.getSchedules(userId).enqueue(object : Callback<ScheduleResponse> {
             override fun onResponse(call: Call<ScheduleResponse>, response: Response<ScheduleResponse>) {
@@ -250,7 +250,7 @@ class PlanActivity : AppCompatActivity() {
     private fun deleteSession(scheduleId: Int) {
         val sharedPreferences = getSharedPreferences("SpeakWellPrefs", MODE_PRIVATE)
         val userId = sharedPreferences.getInt("pref_id", -1)
-        if (userId == -1) return
+        if (userId <= 0) return
 
         val request = mapOf("id" to scheduleId, "user_id" to userId)
 

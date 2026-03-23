@@ -20,7 +20,9 @@
 
     /* Achievements Grid */
     .achievements-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
-    .achievement-card { padding: 24px; display: flex; align-items: center; gap: 20px; }
+    .achievement-card { padding: 24px; display: flex; flex-direction: column; align-items: stretch; gap: 16px; min-height: 140px; justify-content: space-between; }
+
+
     .achievement-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0; }
     .achievement-info { flex: 1; }
     .achievement-title { font-weight: 800; font-size: 1rem; margin-bottom: 4px; }
@@ -84,22 +86,92 @@
             <div class="settings-content">
                 <!-- Personal Information -->
                 <div class="settings-view active" id="view-profile">
-                    <div class="glass-card" style="padding: 40px; position: relative;">
-                        <!-- Profile Header -->
-                        <div style="display: flex; gap: 24px; align-items: center; margin-bottom: 40px;">
-                            <div style="position: relative;">
-                                <div id="profile-pic-container" style="width: 100px; height: 100px; border-radius: 50%; background: #eef2ff; border: 4px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; overflow: hidden;">
-                                    <svg viewBox="0 0 24 24" width="60" height="60" fill="#6366f1"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    
+                    <!-- App-style Header -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding: 0 10px;">
+                        <button type="button" id="btn-back-to-home" style="display: flex; align-items: center; gap: 8px; color: #2563eb; font-weight: 600; font-size: 1.15rem; background: none; border: none; padding: 0; cursor: pointer;" onclick="window.location.href='main.html'">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                            Back
+                        </button>
+                        <button type="button" id="btn-edit-profile" style="color: #2563eb; font-weight: 700; font-size: 1.15rem; background: none; border: none; padding: 0; cursor: pointer; transition: all 0.2s;">Edit</button>
+                    </div>
+
+                    <!-- Personal Information Title -->
+                    <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 40px; padding: 0 10px;">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="#2563eb"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                        <h2 style="margin: 0; font-weight: 800; font-size: 1.8rem; color: #0f172a;">Personal Information</h2>
+                    </div>
+
+                    <div style="padding: 20px; position: relative;">
+                        <!-- Profile Header (Centered Picture) -->
+                        <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 40px;">
+                            <div style="position: relative; cursor: pointer;" id="profile-pic-trigger">
+                                <!-- Profile picture circle -->
+                                <div id="profile-pic-container" style="width: 140px; height: 140px; border-radius: 50%; border: 4px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; overflow: hidden; background: #2563eb; transition: all 0.3s; position: relative;">
+                                    <!-- Default blue avatar (Google-style) -->
+                                    <div id="default-avatar" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: absolute; top: 0; left: 0; z-index: 1;">
+                                        <svg width="70" height="70" viewBox="0 0 24 24" fill="white" style="display: block; opacity: 0.9;">
+                                            <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                                        </svg>
+                                    </div>
+                                    <img id="user-profile-img" src="" alt="Profile" style="width: 100%; height: 100%; object-fit: cover; display: none; position: absolute; top: 0; left: 0; z-index: 2; border-radius: 50%;">
+                                    <script>
+                                        (function() {
+                                            const picUrl = localStorage.getItem('profileImage');
+                                            const isCustom = localStorage.getItem('isCustomProfile') === 'true';
+                                            if (picUrl && picUrl !== 'null' && picUrl !== 'undefined' && isCustom) {
+                                                const img = document.getElementById('user-profile-img');
+                                                const def = document.getElementById('default-avatar');
+                                                if (img && def) {
+                                                    const BASE = (typeof window.BASE_URL !== 'undefined') ? window.BASE_URL : 'http://10.196.124.173:5000/';
+                                                    const fullUrl = picUrl.startsWith('http') ? picUrl : (BASE + (picUrl.startsWith('/') ? picUrl.slice(1) : picUrl));
+                                                    img.onerror = () => {
+                                                        img.style.display = 'none';
+                                                        def.style.display = 'flex';
+                                                    };
+                                                    img.onload = () => {
+                                                        def.style.display = 'none';
+                                                    };
+                                                    img.src = fullUrl;
+                                                    img.style.display = 'block';
+                                                }
+                                            }
+                                        })();
+                                    </script>
                                 </div>
-                                <div id="edit-pic-btn" style="position: absolute; bottom: 0; right: 0; background: var(--primary); color: white; width: 32px; height: 32px; border-radius: 50%; border: 3px solid white; display: none; align-items: center; justify-content: center; cursor: pointer;">
-                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                <!-- Badge: Hidden until edit mode -->
+                                <div id="edit-pic-btn" style="position: absolute; bottom: 8px; right: 8px; background: #0f172a; color: white; width: 44px; height: 44px; border-radius: 50%; display: none; align-items: center; justify-content: center; transition: all 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 10; cursor: pointer;">
+                                    <svg id="camera-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                                 </div>
+
+                                <!-- Photo Options Dropdown -->
+                                <div id="photo-options-menu" style="display: none; position: absolute; top: 110%; left: 50%; transform: translateX(-50%); background: white; border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.18); border: 1px solid #e2e8f0; z-index: 1000; width: 230px; overflow: hidden;">
+                                    <div id="opt-take-photo" style="padding: 13px 18px; display: flex; align-items: center; gap: 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9; font-weight: 600; font-size: 0.9rem; color: #1e293b; transition: background 0.15s;" onmouseenter="this.style.background='#f8fafc'" onmouseleave="this.style.background='white'">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                                        Take Photo
+                                    </div>
+                                    <div id="opt-choose-device" style="padding: 13px 18px; display: flex; align-items: center; gap: 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9; font-weight: 600; font-size: 0.9rem; color: #1e293b; transition: background 0.15s;" onmouseenter="this.style.background='#f8fafc'" onmouseleave="this.style.background='white'">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                        Choose from Device
+                                    </div>
+                                    <div id="opt-remove-photo" style="display: none; padding: 13px 18px; align-items: center; gap: 12px; cursor: pointer; font-weight: 600; font-size: 0.9rem; color: #ef4444; transition: background 0.15s;" onmouseenter="this.style.background='#fff5f5'" onmouseleave="this.style.background='white'">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                        Remove Photo
+                                    </div>
+                                </div>
+
+                                <!-- Camera Capture Modal (getUserMedia) -->
+                                <div id="camera-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; flex-direction: column; gap: 20px;">
+                                    <video id="camera-preview" autoplay playsinline style="width: 320px; height: 320px; border-radius: 50%; object-fit: cover; border: 5px solid white; box-shadow: 0 0 40px rgba(255,255,255,0.2);"></video>
+                                    <div style="display: flex; gap: 16px;">
+                                        <button id="btn-capture" style="background: white; color: #2563eb; border: none; border-radius: 50px; padding: 14px 32px; font-weight: 800; font-size: 1rem; cursor: pointer;">📸 Capture</button>
+                                        <button id="btn-cancel-camera" style="background: rgba(255,255,255,0.15); color: white; border: 2px solid rgba(255,255,255,0.4); border-radius: 50px; padding: 14px 32px; font-weight: 700; font-size: 1rem; cursor: pointer;">Cancel</button>
+                                    </div>
+                                    <canvas id="capture-canvas" style="display:none;"></canvas>
+                                </div>
+
+                                <input type="file" id="profile-file-input" accept="image/jpeg,image/png,image/jpg,image/webp" style="display: none;">
                             </div>
-                            <div>
-                                <h3 id="profile-name-display" style="margin: 0; font-weight: 800; font-size: 1.5rem;">User Name</h3>
-                                <p id="profile-email-display" style="color: var(--text-muted); margin: 4px 0 0;">user@example.com</p>
-                            </div>
-                            <button type="button" class="btn-outline" id="btn-edit-profile" style="margin-left: auto; width: auto; padding: 8px 16px; border-radius: 10px;">Edit</button>
                         </div>
 
                         <div id="alert-profile" class="alert"></div>
@@ -143,35 +215,45 @@
                         <h3 style="margin-bottom: 24px; font-weight: 800;">Your Achievements</h3>
                         <div class="achievements-grid" id="achievements-list">
                             <!-- First Steps -->
-                            <div class="glass-card achievement-card">
-                                <div class="achievement-icon" style="background: #ef4444;">🌱</div>
-                                <div class="achievement-info">
-                                    <div class="achievement-title">First Steps</div>
-                                    <div class="achievement-desc" id="achievement-first-steps">0/1</div>
-                                </div>
-                            </div>
-                            <!-- Dedicated Learner -->
-                            <div class="glass-card achievement-card">
-                                <div class="achievement-icon" style="background: #FF6B00;">🔥</div>
-                                <div class="achievement-info">
-                                    <div class="achievement-title">Dedicated Learner</div>
-                                    <div class="achievement-desc" id="achievement-streak">0 Day Streak</div>
-                                </div>
-                            </div>
-                            <!-- Master Pronunciation -->
-                            <div class="glass-card achievement-card" style="flex-direction: column; align-items: flex-start;">
+                            <div class="glass-card achievement-card" style="border-color: rgba(239, 68, 68, 0.5);">
                                 <div style="display: flex; align-items: center; gap: 20px; width: 100%;">
-                                    <div class="achievement-icon" style="background: #FFD700;">🎯</div>
-                                    <div class="achievement-info">
-                                        <div class="achievement-title">Master Pronunciation</div>
-                                        <div class="achievement-desc">Reach 90% Avg Accuracy</div>
+                                    <div class="achievement-icon" style="background: #ef4444;">
+                                        <svg viewBox="0 0 24 24" width="24" height="24" fill="white"><path d="M12 3L4 9v12h16V9l-8-6zm0 2.5L18 10v9.5H6V10l6-4.5z"/></svg>
                                     </div>
-                                    <div style="font-weight: 800; color: #FFD700;" id="txt-accuracy">0%</div>
+                                    <div style="flex: 1;">
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                            <div style="font-weight: 700; color: #111827;">Seedling</div>
+                                            <div style="font-weight: 800; color: #ef4444;" id="txt-accuracy">0%</div>
+                                        </div>
+                                        <div class="progress-container"><div class="progress-bar" id="pb-accuracy" style="background: #ef4444; width: 0%;"></div></div>
+                                    </div>
                                 </div>
+                            </div>
+
+                            <!-- Dedicated Learner -->
+                            <div class="glass-card achievement-card" style="border-color: rgba(255, 107, 0, 0.5);">
+                                <div style="display: flex; align-items: center; gap: 20px; width: 100%;">
+                                    <div class="achievement-icon" style="background: #FF6B00;">
+                                        <svg viewBox="0 0 24 24" width="24" height="24" fill="white"><path d="M12 2C7.03 2 3 6.03 3 11s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.87 0-7-3.13-7-7s3.13-7 7-7 7 3.13 7 7-3.13 7-7 7z"/><path d="M12 8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                            <div style="font-weight: 700; color: #111827;">Fire</div>
+                                            <div style="font-weight: 800; color: #FF6B00;" id="txt-words">0%</div>
+                                        </div>
+                                        <div class="progress-container"><div class="progress-bar" id="pb-words" style="background: #FF6B00; width: 0%;"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Master Pronunciation -->
+                            <div class="glass-card achievement-card" style="border-color: rgba(255, 215, 0, 0.5);">
                                 <div class="achievement-progress" style="width: 100%;"><div class="progress-fill" id="pb-accuracy" style="background: #FFD700;"></div></div>
                             </div>
                             <!-- Word Champion -->
-                            <div class="glass-card achievement-card" style="flex-direction: column; align-items: flex-start;">
+                            <div class="glass-card achievement-card" style="border-color: rgba(59, 130, 246, 0.5);">
+
+
                                 <div style="display: flex; align-items: center; gap: 20px; width: 100%;">
                                     <div class="achievement-icon" style="background: #3B82F6;">📖</div>
                                     <div class="achievement-info">
@@ -183,7 +265,9 @@
                                 <div class="achievement-progress" style="width: 100%;"><div class="progress-fill" id="pb-words" style="background: #3B82F6;"></div></div>
                             </div>
                             <!-- Consistency King -->
-                            <div class="glass-card achievement-card" style="flex-direction: column; align-items: flex-start;">
+                            <div class="glass-card achievement-card" style="border-color: rgba(245, 158, 11, 0.5);">
+
+
                                 <div style="display: flex; align-items: center; gap: 20px; width: 100%;">
                                     <div class="achievement-icon" style="background: #F59E0B;">👑</div>
                                     <div class="achievement-info">
@@ -195,7 +279,9 @@
                                 <div class="achievement-progress" style="width: 100%;"><div class="progress-fill" id="pb-sessions" style="background: #F59E0B;"></div></div>
                             </div>
                             <!-- Perfect Score -->
-                            <div class="glass-card achievement-card" style="flex-direction: column; align-items: flex-start;">
+                            <div class="glass-card achievement-card" style="border-color: rgba(255, 59, 48, 0.5);">
+
+
                                 <div style="display: flex; align-items: center; gap: 20px; width: 100%;">
                                     <div class="achievement-icon" style="background: #FF3B30;">✨</div>
                                     <div class="achievement-info">
@@ -286,33 +372,78 @@
 
                 <!-- Help & FAQs -->
                 <div class="settings-view" id="view-help">
-                    <div class="glass-card" style="padding: 40px;">
-                        <h3 style="margin-bottom: 24px; font-weight: 800;">Help & FAQs</h3>
-                        <div class="accordion">
-                            <div class="accordion-item">
-                                <div class="accordion-header" onclick="this.parentElement.classList.toggle('active')">
-                                    <h4>What is SpeakWell?</h4><span class="accordion-icon">▾</span>
-                                </div>
-                                <div class="accordion-panel"><div class="accordion-content">SpeakWell is an AI-powered speech training platform that helps users improve pronunciation and confidence.</div></div>
-                            </div>
-                            <div class="accordion-item">
-                                <div class="accordion-header" onclick="this.parentElement.classList.toggle('active')">
-                                    <h4>How do I start training?</h4><span class="accordion-icon">▾</span>
-                                </div>
-                                <div class="accordion-panel"><div class="accordion-content">Go to the Training page and choose any category like Vowels or Words to begin.</div></div>
-                            </div>
-                            <div class="accordion-item">
-                                <div class="accordion-header" onclick="this.parentElement.classList.toggle('active')">
-                                    <h4>How does it track accuracy?</h4><span class="accordion-icon">▾</span>
-                                </div>
-                                <div class="accordion-panel"><div class="accordion-content">Our AI compares your speech with the target text to calculate a real-time pronunciation score.</div></div>
+                    <div style="margin-bottom: 32px;">
+                        <h3 style="font-size: 24px; font-weight: 800; color: #111827; margin: 0;">Help & FAQs</h3>
+                    </div>
+
+                    <div class="section-label" style="font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 16px;">Frequently Asked Questions</div>
+                    <div class="card" style="background: white; border-radius: 20px; padding: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); margin-bottom: 32px; border: 1px solid var(--border-color);">
+                        <div class="faq-item" style="border-bottom: 1px solid #F3F4F6;">
+                            <button class="faq-header" onclick="toggleAccordion(this)" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 16px; cursor: pointer; border: none; background: none; text-align: left;">
+                                <span style="font-size: 16px; font-weight: 600; color: #374151;">How do I start my first exercise?</span>
+                                <svg class="arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.3s ease; color: var(--text-muted);"><path d="M6 9l6 6 6-6"/></svg>
+                            </button>
+                            <div class="faq-answer" style="max-height: 0; overflow: hidden; transition: all 0.3s ease; padding: 0 16px; color: var(--text-muted); font-size: 14px; line-height: 1.6;">
+                                <div style="padding-bottom: 20px;">Go to the Training tab, select an exercise category, and tap "Start Session".</div>
                             </div>
                         </div>
-                        <div class="support-cta">
-                            <h4 style="font-weight: 800;">Still have questions?</h4>
-                            <p style="color: var(--text-muted); font-size: 0.9rem;">Reach out to our support team.</p>
-                            <a href="mailto:aispeakwell@gmail.com" class="btn-support">Email Support</a>
+                        <div class="faq-item" style="border-bottom: 1px solid #F3F4F6;">
+                            <button class="faq-header" onclick="toggleAccordion(this)" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 16px; cursor: pointer; border: none; background: none; text-align: left;">
+                                <span style="font-size: 16px; font-weight: 600; color: #374151;">Why is my microphone not working?</span>
+                                <svg class="arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.3s ease; color: var(--text-muted);"><path d="M6 9l6 6 6-6"/></svg>
+                            </button>
+                            <div class="faq-answer" style="max-height: 0; overflow: hidden; transition: all 0.3s ease; padding: 0 16px; color: var(--text-muted); font-size: 14px; line-height: 1.6;">
+                                <div style="padding-bottom: 20px;">Check your browser permissions and ensure microphone access is enabled for this app.</div>
+                            </div>
                         </div>
+                        <div class="faq-item" style="border-bottom: 1px solid #F3F4F6;">
+                            <button class="faq-header" onclick="toggleAccordion(this)" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 16px; cursor: pointer; border: none; background: none; text-align: left;">
+                                <span style="font-size: 16px; font-weight: 600; color: #374151;">Can I use the app offline?</span>
+                                <svg class="arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.3s ease; color: var(--text-muted);"><path d="M6 9l6 6 6-6"/></svg>
+                            </button>
+                            <div class="faq-answer" style="max-height: 0; overflow: hidden; transition: all 0.3s ease; padding: 0 16px; color: var(--text-muted); font-size: 14px; line-height: 1.6;">
+                                <div style="padding-bottom: 20px;">No. The app requires an active internet connection to process speech and save progress.</div>
+                            </div>
+                        </div>
+                        <div class="faq-item" style="border-bottom: 1px solid #F3F4F6;">
+                            <button class="faq-header" onclick="toggleAccordion(this)" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 16px; cursor: pointer; border: none; background: none; text-align: left;">
+                                <span style="font-size: 16px; font-weight: 600; color: #374151;">How is my accuracy calculated?</span>
+                                <svg class="arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.3s ease; color: var(--text-muted);"><path d="M6 9l6 6 6-6"/></svg>
+                            </button>
+                            <div class="faq-answer" style="max-height: 0; overflow: hidden; transition: all 0.3s ease; padding: 0 16px; color: var(--text-muted); font-size: 14px; line-height: 1.6;">
+                                <div style="padding-bottom: 20px;">AI analyzes your pronunciation and compares it with correct patterns to generate accuracy scores.</div>
+                            </div>
+                        </div>
+                        <div class="faq-item">
+                            <button class="faq-header" onclick="toggleAccordion(this)" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 16px; cursor: pointer; border: none; background: none; text-align: left;">
+                                <span style="font-size: 16px; font-weight: 600; color: #374151;">How long should I practice daily?</span>
+                                <svg class="arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.3s ease; color: var(--text-muted);"><path d="M6 9l6 6 6-6"/></svg>
+                            </button>
+                            <div class="faq-answer" style="max-height: 0; overflow: hidden; transition: all 0.3s ease; padding: 0 16px; color: var(--text-muted); font-size: 14px; line-height: 1.6;">
+                                <div style="padding-bottom: 20px;">We recommend 10-15 minutes daily for best results. Consistency is key!</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-label" style="font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 16px;">Resources</div>
+                    <div class="card" style="background: white; border-radius: 20px; padding: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); margin-bottom: 32px; border: 1px solid var(--border-color);">
+                        <a href="#" onclick="window.Router.navigate('home')" class="resource-row" style="display: flex; align-items: center; padding: 20px 16px; gap: 16px; text-decoration: none; color: inherit;">
+                            <svg class="resource-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary-light);"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                            <span class="resource-title" style="flex: 1; font-size: 16px; font-weight: 600; color: #374151;">Training Tips</span>
+                            <svg class="arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted);"><path d="M9 18l6-6-6-6"/></svg>
+                        </a>
+                    </div>
+
+                    <div class="section-label" style="font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 16px;">Email Support</div>
+                    <div class="card support-card" style="background: white; border-radius: 20px; padding: 32px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); margin-bottom: 32px; border: 1px solid var(--border-color);">
+                        <div class="support-text" style="color: var(--text-muted); font-size: 15px; line-height: 1.6; margin-bottom: 24px;">
+                            If you have any questions, issues, or feedback about the app, you can contact our support team through email.
+                        </div>
+                        <div class="support-email" style="display: flex; align-items: center; gap: 12px; margin-bottom: 32px;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary-light);"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                            <span class="email-address" style="color: var(--primary); font-size: 16px; font-weight: 700;">aispeakwell@gmail.com</span>
+                        </div>
+                        <button onclick="location.href='mailto:aispeakwell@gmail.com'" class="btn-send" style="width: 100%; background-color: var(--primary-light); color: white; border: none; padding: 18px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; transition: background 0.2s;">Send Email</button>
                     </div>
                 </div>
 
@@ -349,21 +480,48 @@
             if (activeNavItem && activeView) {
                 activeNavItem.classList.add('active');
                 activeView.classList.add('active');
-                if (save) localStorage.setItem('active_settings_view', viewName);
+                
+                // Update history state to remember this sub-view for back/forward navigation
+                if (save && window.Router) {
+                    const state = { page: 'settings', view: viewName };
+                    window.history.replaceState(state, '', window.location.href);
+                    window.Router.currentState = state;
+                }
                 
                 // Refresh data for specific views
                 if (viewName === 'achievements') loadAchievements();
                 if (viewName === 'privacy') togglePrivacyView('menu');
             }
+
         }
 
         navItems.forEach(item => {
             item.onclick = () => switchView(item.dataset.view);
         });
 
-        // Restore last active view or default to profile
-        const lastView = localStorage.getItem('active_settings_view') || 'profile';
+        // Always default to personal information (profile) when entering settings
+        const lastView = 'profile';
         switchView(lastView, false);
+
+        // Listen for re-navigation to reset to profile section
+        window.addEventListener('pageLoaded', (e) => {
+            if (e.detail && e.detail.page === 'settings') {
+                // If this is a re-nav (clicked Settings link while on Settings), reset to profile
+                if (e.detail.renav) {
+                    switchView('profile', false);
+                    return;
+                }
+
+                // If we have a state with a specific view (from back/forward), use it
+                if (e.detail.state && e.detail.state.view) {
+                    switchView(e.detail.state.view, false);
+                } else {
+                    // Default to profile for fresh navigations
+                    switchView('profile', false);
+                }
+            }
+        });
+
 
          // Privacy Sub-view Toggle
          window.togglePrivacyView = (view) => {
@@ -371,6 +529,24 @@
              if (view === 'menu') document.getElementById('privacy-menu').classList.add('active');
              else if (view === 'password') document.getElementById('sub-view-password').classList.add('active');
              else if (view === 'phone') document.getElementById('sub-view-phone').classList.add('active');
+         };
+
+         window.toggleAccordion = (btn) => {
+             const item = btn.parentElement;
+             const answer = item.querySelector('.faq-answer');
+             const isActive = item.classList.contains('active');
+             
+             // Close all others
+             document.querySelectorAll('#view-help .faq-item').forEach(i => {
+                 i.classList.remove('active');
+                 const ans = i.querySelector('.faq-answer');
+                 if(ans) ans.style.maxHeight = '0';
+             });
+
+             if (!isActive) {
+                 item.classList.add('active');
+                 if(answer) answer.style.maxHeight = answer.scrollHeight + 'px';
+             }
          };
 
          document.getElementById('row-password').onclick = () => togglePrivacyView('password');
@@ -391,6 +567,7 @@
                 editBtn.textContent = 'Edit';
                 saveActions.style.display = 'none';
                 editPicBtn.style.display = 'none';
+                document.getElementById('photo-options-menu').style.display = 'none';
                 stName.disabled = true;
                 stAge.disabled = true;
                 ageMinus.disabled = true;
@@ -408,6 +585,137 @@
             }
         };
 
+        const picTrigger = document.getElementById('profile-pic-trigger');
+        const photoMenu = document.getElementById('photo-options-menu');
+        const fileInput = document.getElementById('profile-file-input');
+        const cameraModal = document.getElementById('camera-modal');
+        const cameraPreview = document.getElementById('camera-preview');
+        const captureCanvas = document.getElementById('capture-canvas');
+        let cameraStream = null;
+        let pendingPhotoFile = null;
+        let pendingRemove = false;
+
+        // Toggle menu when clicking profile pic (only in edit mode)
+        picTrigger.onclick = (e) => {
+            if (editBtn.textContent === 'Cancel') {
+                photoMenu.style.display = photoMenu.style.display === 'none' ? 'block' : 'none';
+                e.stopPropagation();
+            }
+        };
+        window.onclick = (e) => {
+            if (photoMenu && !picTrigger.contains(e.target)) photoMenu.style.display = 'none';
+        };
+
+        // Take Photo -> open getUserMedia camera
+        document.getElementById('opt-take-photo').onclick = async (e) => {
+            e.stopPropagation();
+            photoMenu.style.display = 'none';
+            try {
+                cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+                cameraPreview.srcObject = cameraStream;
+                cameraModal.style.display = 'flex';
+            } catch (err) {
+                if (err.name === 'NotAllowedError') {
+                    showSettingsAlert('profile', '❌ Camera access denied. Please allow camera in your browser settings.', 'error');
+                } else if (err.name === 'NotFoundError') {
+                    showSettingsAlert('profile', '❌ No camera found on this device.', 'error');
+                } else {
+                    showSettingsAlert('profile', '❌ Could not access camera: ' + err.message, 'error');
+                }
+            }
+        };
+
+        // Capture photo from camera stream
+        document.getElementById('btn-capture').onclick = () => {
+            captureCanvas.width = cameraPreview.videoWidth;
+            captureCanvas.height = cameraPreview.videoHeight;
+            captureCanvas.getContext('2d').drawImage(cameraPreview, 0, 0);
+            captureCanvas.toBlob(async (blob) => {
+                stopCamera();
+                const file = new File([blob], 'camera_photo.jpg', { type: 'image/jpeg' });
+                await handleUpload(file);
+            }, 'image/jpeg', 0.92);
+        };
+
+        document.getElementById('btn-cancel-camera').onclick = () => stopCamera();
+
+        function stopCamera() {
+            if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+            cameraModal.style.display = 'none';
+        }
+
+        // Choose from device -> file picker
+        document.getElementById('opt-choose-device').onclick = (e) => {
+            e.stopPropagation();
+            photoMenu.style.display = 'none';
+            fileInput.click();
+        };
+        fileInput.onchange = () => { if (fileInput.files[0]) handleUpload(fileInput.files[0]); };
+
+        // Remove photo
+        document.getElementById('opt-remove-photo').onclick = async (e) => {
+            e.stopPropagation();
+            photoMenu.style.display = 'none';
+            try {
+                const res = await API.removeProfilePicture(userId);
+                if (res.status === 'success') {
+                    localStorage.removeItem('profileImage');
+                    localStorage.setItem('isCustomProfile', 'false');
+                    
+                    const picImg = document.getElementById('user-profile-img');
+                    const defaultAvatar = document.getElementById('default-avatar');
+                    if (picImg) {
+                        picImg.style.display = 'none';
+                        picImg.src = '';
+                    }
+                    if (defaultAvatar) defaultAvatar.style.display = 'flex';
+                    
+                    showSettingsAlert('profile', 'Profile picture removed', 'success');
+                    loadData();
+                }
+            } catch (err) {
+                showSettingsAlert('profile', '❌ Error removing photo: ' + err.message, 'error');
+            }
+        };
+
+        const handleUpload = async (file) => {
+            // Validate file type
+            if (!['image/jpeg', 'image/png', 'image/jpg', 'image/webp'].includes(file.type)) {
+                showSettingsAlert('profile', '❌ Invalid format. Please use JPG, PNG or WEBP.', 'error');
+                return;
+            }
+
+            // 1. Instant Local Preview
+            const picImg = document.getElementById('user-profile-img');
+            const defaultSvg = document.getElementById('default-avatar');
+            if (picImg) {
+                picImg.onload = () => {
+                    picImg.style.display = 'block';
+                    if (defaultSvg) defaultSvg.style.display = 'none';
+                };
+                picImg.src = URL.createObjectURL(file);
+            }
+
+            try {
+                const resPic = await API.uploadProfilePicture(userId, file);
+                if (resPic.status === 'success') {
+                    localStorage.setItem('profileImage', resPic.profile_picture_url);
+                    localStorage.setItem('isCustomProfile', 'true');
+                    showSettingsAlert('profile', 'Profile picture updated successfully', 'success');
+                    
+                    // Sync globally
+                    if (window.parent && window.parent.updateGlobalUI) {
+                        window.parent.updateGlobalUI({ profile_picture: resPic.profile_picture_url });
+                    }
+                    window.dispatchEvent(new CustomEvent('statsUpdated'));
+                    loadData();
+                }
+            } catch (err) {
+                showSettingsAlert('profile', '❌ Error uploading photo: ' + err.message, 'error');
+                loadData();
+            }
+        };
+
         ageMinus.onclick = () => { stAge.value = Math.max(0, parseInt(stAge.value) - 1); };
         agePlus.onclick = () => { stAge.value = Math.min(120, parseInt(stAge.value) + 1); };
 
@@ -416,14 +724,38 @@
             const email = localStorage.getItem('user_email') || '';
             const phone = localStorage.getItem('user_phone') || '';
             const age = localStorage.getItem('user_age') || '0';
+            const picUrl = localStorage.getItem('profileImage');
+            const isCustom = localStorage.getItem('isCustomProfile') === 'true';
             
             document.getElementById('st-name').value = name;
             document.getElementById('st-email').value = email;
             document.getElementById('st-phone-display').value = phone;
             document.getElementById('st-age').value = age;
             
-            document.getElementById('profile-name-display').textContent = name;
-            document.getElementById('profile-email-display').textContent = email;
+
+
+            const picImg = document.getElementById('user-profile-img');
+            const defaultAvatar = document.getElementById('default-avatar');
+            const removeOpt = document.getElementById('opt-remove-photo');
+            const BASE = (typeof window.BASE_URL !== 'undefined') ? window.BASE_URL : 'http://10.196.124.173:5000/';
+            
+            if (picUrl && picUrl !== 'null' && picUrl !== 'undefined' && isCustom && picImg) {
+                const src = picUrl.startsWith('http') ? picUrl : (BASE + (picUrl.startsWith('/') ? picUrl.slice(1) : picUrl));
+                picImg.onerror = () => {
+                    picImg.style.display = 'none';
+                    if (defaultAvatar) defaultAvatar.style.display = 'flex';
+                };
+                picImg.src = src;
+                picImg.style.display = 'block';
+                if (defaultAvatar) defaultAvatar.style.display = 'none';
+                // Show Remove Photo only when a photo exists
+                if (removeOpt) { removeOpt.style.display = 'flex'; removeOpt.style.borderTop = '1px solid #f1f5f9'; }
+            } else {
+                if(picImg) { picImg.style.display = 'none'; picImg.src = ''; }
+                if (defaultAvatar) defaultAvatar.style.display = 'flex';
+                // Hide Remove Photo when no photo exists
+                if (removeOpt) removeOpt.style.display = 'none';
+            }
         }
         loadData();
 
@@ -432,18 +764,27 @@
             const btn = document.getElementById('btn-save-profile');
             try {
                 btn.disabled = true;
+                showSettingsAlert('profile', 'Updating profile...', 'info');
+
+                // 1. Update Profile Info (Photo handled immediately now)
                 const res = await API.updateProfile(userId, stName.value, document.getElementById('st-email').value, localStorage.getItem('user_phone'), stAge.value);
                 if (res.status === 'success') {
                     localStorage.setItem('user_name', stName.value);
                     localStorage.setItem('user_age', stAge.value);
-                    showSettingsAlert('profile', 'Profile updated successfully', 'success');
+                    showSettingsAlert('profile', 'Profile updated successfully!', 'success');
+                    
                     editBtn.click(); // Exit edit mode
+                    if (typeof refreshUserProfile === 'function') await refreshUserProfile();
                     loadData();
+                    window.dispatchEvent(new CustomEvent('statsUpdated'));
                 } else {
                     showSettingsAlert('profile', res.message || 'Update failed', 'error');
                 }
-            } catch (e) { showSettingsAlert('profile', 'Network error', 'error'); }
-            finally { btn.disabled = false; }
+            } catch (e) {
+                showSettingsAlert('profile', '❌ Error saving profile', 'error');
+            } finally {
+                btn.disabled = false;
+            }
         };
 
         // Privacy Logic (Password & Phone)
@@ -451,9 +792,24 @@
             e.preventDefault();
             const oldPw = document.getElementById('st-old-pw').value;
             const newPw = document.getElementById('st-new-pw').value;
-            if (newPw !== document.getElementById('st-confirm-pw').value) return showSettingsAlert('password', 'Passwords do not match', 'error');
+            if (newPw !== document.getElementById('st-confirm-pw').value) return showSettingsAlert('password', 'Passwords do not match.', 'error');
+            
+            const hasUpperCase = /[A-Z]/.test(newPw);
+            const hasNumber = /[0-9]/.test(newPw);
+            const hasSpecialChar = /[^A-Za-z0-9]/.test(newPw);
+
+            if (newPw.length < 8 || !hasUpperCase || !hasNumber || !hasSpecialChar) {
+                return showSettingsAlert('password', 'Password must be at least 8 characters long and include at least one uppercase letter, one number, and one special character.', 'error');
+            }
+
+            if (oldPw === newPw) {
+                return showSettingsAlert('password', 'New password cannot be same as old password', 'error');
+            }
+
             try {
+                showSettingsAlert('password', 'Updating password...', 'info');
                 const res = await API.changePassword(userId, oldPw, newPw);
+
                 if (res.status === 'success') {
                     showSettingsAlert('password', 'Password updated!', 'success');
                     e.target.reset();
@@ -463,9 +819,10 @@
 
         document.getElementById('btn-save-phone').onclick = async () => {
             const phone = document.getElementById('st-phone').value.trim();
-            if (phone.length !== 10 || !/^[6-9]\d{9}$/.test(phone)) return showSettingsAlert('phone', 'Invalid Indian phone number', 'error');
+            if (phone.length !== 10 || !/^[6-9]\d{9}$/.test(phone)) return showSettingsAlert('phone', 'Please enter a valid phone number', 'error');
             try {
                 const res = await API.updatePhone(userId, phone);
+
                 if (res.status === 'success') {
                     localStorage.setItem('user_phone', phone);
                     showSettingsAlert('phone', 'Phone updated!', 'success');

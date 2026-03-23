@@ -37,6 +37,7 @@ import retrofit2.http.POST
 import retrofit2.http.Multipart
 import retrofit2.http.Part
 import com.simats.speakwell.api.models.UploadProfilePictureResponse
+import com.simats.speakwell.api.models.GetProfileResponse
 
 interface ApiService {
     @POST("send_otp")
@@ -53,6 +54,9 @@ interface ApiService {
 
     @POST("update_profile")
     fun updateProfile(@Body request: UpdateProfileRequest): Call<UpdateProfileResponse>
+
+    @retrofit2.http.GET("get_profile/{user_id}")
+    fun getProfile(@retrofit2.http.Path("user_id") userId: Int): Call<GetProfileResponse>
 
     @POST("change_password")
     fun changePassword(@Body request: ChangePasswordRequest): Call<ChangePasswordResponse>

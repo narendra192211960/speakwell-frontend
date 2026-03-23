@@ -1,41 +1,53 @@
+// Set Profile Picture immediately (script is at bottom, so elements exist)
+applyHomeProfilePic();
+
 document.addEventListener('DOMContentLoaded', async () => {
     const userId = Auth.getUserId();
     const userName = Auth.getUserName();
 
     if (!userId) return;
 
+    // Set Dynamic Greeting
+    const greetingEl = document.getElementById('greetingMessage');
+    if (greetingEl) greetingEl.textContent = getGreeting();
+
     // Set Welcome Name
-    if (userName) {
-        document.getElementById('welcomeUser').textContent = `Welcome back, ${userName}!`;
-    }
-
-    try {
-        // Fetch Overall Progress
-        const progress = await API.getProgress(userId);
-        if (progress.status === 'success') {
-            const accuracy = Math.round(progress.overall_accuracy || 0);
-            updateStat('accuracyVal', `${accuracy}%`);
-            const bar = document.getElementById('accuracyBar');
-            if (bar) {
-                bar.style.width = `${accuracy}%`;
-                bar.style.background = getAccuracyColor(accuracy);
-            }
-        }
-
-        // Fetch Stats
-        const statsRes = await API.getExerciseStats(userId);
-        if (statsRes.status === 'success') {
-            updateStat('streakVal', statsRes.streak || 0);
-            updateStat('durationVal', `${(statsRes.total_duration / 60).toFixed(1)}h`);
-            updateStat('xpVal', statsRes.total_xp || 0);
-        }
-
-    } catch (error) {
-        console.error('Error loading home data:', error);
-    }
+    const nameEl = document.getElementById('welcomeUserName');
+    if (nameEl && userName) nameEl.textContent = userName;
 });
 
-function updateStat(id, value) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = value;
+function applyHomeProfilePic() {
+    const picUrl = localStorage.getItem('user_profile_picture');
+    const imgEl = document.getElementById('home-user-profile-img');
+    const defEl = document.getElementById('home-default-avatar');
+    if (!imgEl || !defEl) return;
+
+    if (picUrl && picUrl !== 'null' && picUrl !== 'undefined') {
+        const BASE = (typeof window.BASE_URL !== 'undefined') ? window.BASE_URL : 'http://10.196.124.173:5000/';
+        const fullUrl = picUrl.startsWith('http') ? picUrl : (BASE + (picUrl.startsWith('/') ? picUrl.slice(1) : picUrl));
+        
+        imgEl.onerror = () => {
+            imgEl.style.display = 'none';
+            defEl.style.display = 'flex';
+        };
+        
+        imgEl.src = fullUrl;
+        imgEl.style.display = 'block';
+        defEl.style.display = 'none';
+    } else {
+        imgEl.style.display = 'none';
+        imgEl.src = '';
+        defEl.style.display = 'flex';
+    }
+}
+
+// Live sync when profile is updated from settings page
+window.addEventListener('statsUpdated', applyHomeProfilePic);
+
+function getGreeting() {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Good Morning!";
+    if (hour < 17) return "Good Afternoon!";
+    if (hour < 21) return "Good Evening!";
+    return "Good Night!";
 }

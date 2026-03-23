@@ -85,16 +85,57 @@
     <template id="tpl-home">
         <!-- COPY CONTENT FROM home.html -->
         <div class="main-wrapper">
-            <main class="main-content">
-                <header class="page-header">
-                    <div class="welcome-text">
-                        <h1 id="welcomeUser">Welcome back!</h1>
-                        <p>Follow these tips for effective speech practice.</p>
+            <main class="main-content" style="background-color: #f2eeeb; min-height: 100vh;">
+                <header style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 48px; padding-top: 20px; position: relative;">
+                    <div>
+                        <h1 id="greetingMessage" style="font-size: 4rem; font-weight: 800; color: #1e293b; margin-bottom: 12px; letter-spacing: -0.02em;">Good Afternoon!</h1>
+                        <div style="font-size: 1.75rem; color: #64748b; font-weight: 500; line-height: 1.4;">
+                            Welcome back,<br>
+                            <span id="welcomeUserName">Narendra</span>
+                        </div>
                     </div>
+                    <a href="#" id="home-profile-link" onclick="event.preventDefault(); window.Router?Router.navigate('settings'):window.location.href='settings.html'" style="width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; text-decoration: none; position: absolute; top: 20px; right: 0; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border: 3px solid white;">
+                        <div id="home-default-avatar" style="width: 100%; height: 100%; border-radius: 50%; background: #2563eb; display: flex; align-items: center; justify-content: center; position: absolute; top: 0; left: 0; z-index: 1;">
+                            <svg width="32" height="32" viewBox="0 0 24 24" style="fill: #ffffff; display: block;">
+                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                            </svg>
+                        </div>
+                        <img id="home-user-profile-img" src="" alt="Profile" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: none; position: absolute; top: 0; left: 0; z-index: 2;">
+                        <script>
+                            (function() {
+                                const picUrl = localStorage.getItem('profileImage');
+                                const isCustom = localStorage.getItem('isCustomProfile') === 'true';
+                                if (picUrl && picUrl !== 'null' && picUrl !== 'undefined' && isCustom) {
+                                    const img = document.getElementById('home-user-profile-img');
+                                    const def = document.getElementById('home-default-avatar');
+                                    if (img && def) {
+                                        const BASE = (typeof window.BASE_URL !== 'undefined') ? window.BASE_URL : 'http://10.196.124.173:5000/';
+                                        const fullUrl = picUrl.startsWith('http') ? picUrl : (BASE + (picUrl.startsWith('/') ? picUrl.slice(1) : picUrl));
+                                        img.onerror = () => {
+                                            img.style.display = 'none';
+                                            def.style.display = 'flex';
+                                        };
+                                        img.onload = () => {
+                                            def.style.display = 'none';
+                                        };
+                                        img.src = fullUrl;
+                                        img.style.display = 'block';
+                                    }
+                                }
+                            })();
+                        </script>
+                    </a>
                 </header>
+
                 <!-- Training Tips Header -->
-                <div style="display: flex; gap: 20px; align-items: center; margin: 40px 0 24px;">
-                    <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--primary-dark);">Training Tips</h2>
+                <div style="margin-bottom: 40px;">
+                    <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 12px;">
+                        <div style="color: #f59e0b; display: flex; align-items: center; justify-content: center;">
+                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.663 17h4.674"></path><path d="M10 20h4"></path><path d="M12 2v1"></path><path d="M12 17v1"></path><path d="M22 12h-1"></path><path d="M3 12H2"></path><path d="M20 7l-.707.707"></path><path d="M4.707 19.293l-.707.707"></path><path d="M4.707 4.707l.707.707"></path><path d="M19.293 19.293l.707.707"></path><path d="M15.42 15.42a4 4 0 1 1-6.84 0"></path></svg>
+                        </div>
+                        <h2 style="font-size: 2.25rem; font-weight: 800; color: #1e293b;">Training Tips</h2>
+                    </div>
+                    <p style="font-size: 1.25rem; color: #64748b; font-weight: 500;">Follow these tips for effective speech rehabilitation practice</p>
                 </div>
 
                 <style>
@@ -231,12 +272,41 @@
             </main>
         </div>
         <script>
-            (function() {
-                const userName = Auth.getUserName();
-                if (userName && document.getElementById('welcomeUser')) {
-                    document.getElementById('welcomeUser').textContent = `Welcome back, ${userName}!`;
-                }
-            })();
+                (function() {
+                    const userName = Auth.getUserName();
+                    const greetingEl = document.getElementById('greetingMessage');
+                    if (greetingEl) {
+                        const hour = new Date().getHours();
+                        let greeting = "Good Night!";
+                        if (hour < 12) greeting = "Good Morning!";
+                        else if (hour < 17) greeting = "Good Afternoon!";
+                        else if (hour < 21) greeting = "Good Evening!";
+                        greetingEl.textContent = greeting;
+                    }
+                    if (userName && document.getElementById('welcomeUserName')) {
+                        document.getElementById('welcomeUserName').textContent = userName;
+                    }
+
+                    const picUrl = localStorage.getItem('profileImage');
+                    const isCustom = localStorage.getItem('isCustomProfile') === 'true';
+                    const homePicImg = document.getElementById('home-user-profile-img');
+                    const homeDefaultSvg = document.getElementById('home-default-avatar');
+                    const BASE = (typeof window.BASE_URL !== 'undefined') ? window.BASE_URL : 'http://10.196.124.173:5000/';
+                    
+                    if (picUrl && picUrl !== 'null' && picUrl !== 'undefined' && homePicImg) {
+                        const fullUrl = picUrl.startsWith('http') ? picUrl : (BASE + (picUrl.startsWith('/') ? picUrl.slice(1) : picUrl));
+                        homePicImg.onerror = () => {
+                            homePicImg.style.display = 'none';
+                            if (homeDefaultSvg) homeDefaultSvg.style.display = 'flex';
+                        };
+                        homePicImg.src = fullUrl;
+                        homePicImg.style.display = 'block';
+                        if (homeDefaultSvg) homeDefaultSvg.style.display = 'none';
+                    } else if (homePicImg) {
+                        homePicImg.style.display = 'none';
+                        if (homeDefaultSvg) homeDefaultSvg.style.display = 'flex';
+                    }
+                })();
         </script>
     </template>
 
@@ -248,23 +318,24 @@
             .chip:hover { color: var(--primary); background: #f1f5f9; }
             .chip.active { background: var(--primary); color: white; border-color: var(--primary-light); box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2); }
             
-            .exercise-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 24px; padding-bottom: 40px; }
-            .exercise-card { background: white; border-radius: 20px; padding: 24px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; border: 1px solid rgba(0,0,0,0.05); }
-            .exercise-card.hidden { display: none; }
-            .exercise-card:hover { transform: translateY(-4px); box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.08); border-color: var(--primary-light); }
+            .exercise-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; padding-bottom: 40px; }
+            .app-card { cursor: pointer; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 24px 16px; gap: 8px; border-radius: 20px; border: 1px solid rgba(0,0,0,0.05); }
+            .ex-icon-circle { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 8px; }
+            .ex-title { font-size: 1.1rem; font-weight: 800; color: var(--primary-dark); line-height: 1.2; height: 2.4em; display: flex; align-items: center; justify-content: center; }
+            .stat-accuracy { margin-top: 8px; font-size: 0.9rem; font-weight: 700; }
+            .stat-words { font-size: 0.8rem; margin-bottom: 16px; }
+            .btn-app-start { color: white; width: 100%; padding: 12px; border-radius: 12px; font-weight: 800; margin-top: auto; transition: opacity 0.2s; }
             
-            .ex-header { display: flex; gap: 16px; margin-bottom: 16px; }
-            .ex-icon { width: 56px; height: 56px; border-radius: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.5rem; }
-            .ex-info h3 { font-size: 1.25rem; font-weight: 800; margin-bottom: 4px; }
-            .ex-info p { font-size: 0.9rem; color: var(--text-muted); line-height: 1.4; }
-            .ex-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
-            .tag-diff { font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 6px; text-transform: uppercase; }
-            .diff-beginner { background: #d1fae5; color: #059669; }
-            .diff-intermediate { background: #fef3c7; color: #d97706; }
-            .diff-any { background: #f3f4f6; color: #4b5563; }
-            .meta-item { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-muted); font-weight: 700; }
-            .btn-start-ex { width: 100%; color: white; border: none; border-radius: 12px; padding: 14px; font-size: 0.95rem; font-weight: 800; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; transition: all 0.2s; text-decoration: none; margin-top: auto; }
-            .btn-start-ex:hover { filter: brightness(1.1); transform: scale(1.02); }
+            .bg-blue { background: #e0e7ff; color: #2E86DE; } .text-blue { color: #2E86DE; } .bg-blue.btn-app-start { background: #2E86DE; color: white !important; }
+            .bg-green { background: #dcfce7; color: #27AE60; } .text-green { color: #27AE60; } .bg-green.btn-app-start { background: #27AE60; color: white !important; }
+            .bg-purple { background: #f3e8ff; color: #8E44AD; } .text-purple { color: #8E44AD; } .bg-purple.btn-app-start { background: #8E44AD; color: white !important; }
+            .bg-orange { background: #ffedd5; color: #E67E22; } .text-orange { color: #E67E22; } .bg-orange.btn-app-start { background: #E67E22; color: white !important; }
+            .bg-skyblue { background: #e0f2fe; color: #3498DB; } .text-skyblue { color: #3498DB; } .bg-skyblue.btn-app-start { background: #3498DB; color: white !important; }
+            .bg-deeporange { background: #ffebd6; color: #D35400; } .text-deeporange { color: #D35400; } .bg-deeporange.btn-app-start { background: #D35400; color: white !important; }
+            .bg-violet { background: #f3e8ff; color: #9B59B6; } .text-violet { color: #9B59B6; } .bg-violet.btn-app-start { background: #9B59B6; color: white !important; }
+            .bg-crimson { background: #ffe4e6; color: #C0392B; } .text-crimson { color: #C0392B; } .bg-crimson.btn-app-start { background: #C0392B; color: white !important; }
+            .bg-teal { background: #ccfbf1; color: #16A085; } .text-teal { color: #16A085; } .bg-teal.btn-app-start { background: #16A085; color: white !important; }
+            .bg-red { background: #fee2e2; color: #E74C3C; } .text-red { color: #E74C3C; } .bg-red.btn-app-start { background: #E74C3C; color: white !important; }
         </style>
         <div class="main-wrapper">
             <main class="main-content">
@@ -279,62 +350,138 @@
                     <div class="chip" data-filter="numbers">Numbers</div>
                     <div class="chip" data-filter="consonants">Consonants</div>
                     <div class="chip" data-filter="sentences">Sentences</div>
+                    <div class="chip" data-filter="fluency">Fluency</div>
                     <div class="chip" data-filter="paragraphs">Paragraphs</div>
+                    <div class="chip" data-filter="self_exercise">Self Exercise</div>
                 </div>
-                <div class="exercise-grid" id="exerciseGrid">
-                    <div class="exercise-card glass-card" data-category="vowels">
-                        <div class="ex-header"><div class="ex-icon" style="background:#e0e7ff; color:var(--primary);">🅰️</div><div class="ex-info"><h3>Basic Vowel Sounds</h3><p>Practice fundamental vowel pronunciations with clear examples.</p></div></div>
-                        <div class="ex-meta"><span class="tag-diff diff-beginner">Beginner</span><div class="meta-item">⏱️ 5 min</div><div class="meta-item">📜 8 items</div></div>
-                        <button onclick="startCategory('vowels')" class="btn-start-ex" style="background:var(--primary);">Start Exercise</button>
+                <div class="exercise-grid" id="exerciseGrid" style="gap: 16px;">
+                    <div class="exercise-card glass-card app-card" data-category="vowels" onclick="startCategory('vowels', 'Basic Vowel Sounds')">
+                        <div class="ex-icon-circle bg-blue"><span class="emoji">🔊</span></div>
+                        <h3 class="ex-title">Basic Vowel<br>Sounds</h3>
+                        <div class="stat-accuracy text-blue" data-ex="Basic Vowel Sounds">Avg Accuracy: 0%</div>
+                        <div class="stat-words text-blue" data-ex="Basic Vowel Sounds">Words Practiced: 0</div>
+                        <div class="btn-app-start bg-blue">Start</div>
                     </div>
-                    <div class="exercise-card glass-card" data-category="words">
-                        <div class="ex-header"><div class="ex-icon" style="background:#fef3c7; color:#f59e0b;">🔤</div><div class="ex-info"><h3>Simple Words</h3><p>Common words used in everyday conversation scenarios.</p></div></div>
-                        <div class="ex-meta"><span class="tag-diff diff-beginner">Beginner</span><div class="meta-item">⏱️ 7 min</div><div class="meta-item">📜 15 items</div></div>
-                        <button onclick="startCategory('words')" class="btn-start-ex" style="background:#f59e0b;">Start Exercise</button>
+                    <div class="exercise-card glass-card app-card" data-category="words" onclick="startCategory('words', 'Simple Words - Daily Life')">
+                        <div class="ex-icon-circle bg-green"><span class="emoji">💬</span></div>
+                        <h3 class="ex-title">Simple<br>Words</h3>
+                        <div class="stat-accuracy text-green" data-ex="Simple Words - Daily Life">Avg Accuracy: 0%</div>
+                        <div class="stat-words text-green" data-ex="Simple Words - Daily Life">Words Practiced: 0</div>
+                        <div class="btn-app-start bg-green">Start</div>
                     </div>
-                    <div class="exercise-card glass-card" data-category="numbers">
-                        <div class="ex-header"><div class="ex-icon" style="background:#d1fae5; color:#10b981;">🔢</div><div class="ex-info"><h3>Numbers 1-10</h3><p>Practice clear pronunciation of basic numbers from 1 to 10.</p></div></div>
-                        <div class="ex-meta"><span class="tag-diff diff-beginner">Beginner</span><div class="meta-item">⏱️ 5 min</div><div class="meta-item">📜 10 items</div></div>
-                        <button onclick="startCategory('numbers')" class="btn-start-ex" style="background:#10b981;">Start Exercise</button>
+                    <div class="exercise-card glass-card app-card" data-category="numbers" onclick="startCategory('numbers', 'Numbers 1-10')">
+                        <div class="ex-icon-circle bg-purple"><span class="emoji">🔢</span></div>
+                        <h3 class="ex-title">Numbers<br>1–10</h3>
+                        <div class="stat-accuracy text-purple" data-ex="Numbers 1-10">Avg Accuracy: 0%</div>
+                        <div class="stat-words text-purple" data-ex="Numbers 1-10">Words Practiced: 0</div>
+                        <div class="btn-app-start bg-purple">Start</div>
                     </div>
-                    <div class="exercise-card glass-card" data-category="consonants">
-                        <div class="ex-header"><div class="ex-icon" style="background:#fce7f3; color:#ec4899;">🗣️</div><div class="ex-info"><h3>R and L Sounds</h3><p>Differentiate between R and L consonant pronunciations effectively.</p></div></div>
-                        <div class="ex-meta"><span class="tag-diff diff-intermediate">Intermediate</span><div class="meta-item">⏱️ 10 min</div><div class="meta-item">📜 12 items</div></div>
-                        <button onclick="startCategory('consonants')" class="btn-start-ex" style="background:#ec4899;">Start Exercise</button>
+                    <div class="exercise-card glass-card app-card" data-category="consonants" onclick="startCategory('consonants', 'R and L Sounds')">
+                        <div class="ex-icon-circle bg-orange"><span class="emoji">👂</span></div>
+                        <h3 class="ex-title">R and L<br>Sounds</h3>
+                        <div class="stat-accuracy text-orange" data-ex="R and L Sounds">Avg Accuracy: 0%</div>
+                        <div class="stat-words text-orange" data-ex="R and L Sounds">Words Practiced: 0</div>
+                        <div class="btn-app-start bg-orange">Start</div>
                     </div>
-                    <div class="exercise-card glass-card" data-category="paragraphs">
-                        <div class="ex-header"><div class="ex-icon" style="background:#ede9fe; color:#8b5cf6;">📜</div><div class="ex-info"><h3>Paragraph Reading</h3><p>Practice reading full paragraphs for flow and natural tone.</p></div></div>
-                        <div class="ex-meta"><span class="tag-diff diff-intermediate">Intermediate</span><div class="meta-item">⏱️ 15 min</div><div class="meta-item">📜 5 items</div></div>
-                        <button onclick="startCategory('paragraphs')" class="btn-start-ex" style="background:#8b5cf6;">Start Exercise</button>
+                    <div class="exercise-card glass-card app-card" data-category="sentences" onclick="startCategory('sentences', 'Short Sentences')">
+                        <div class="ex-icon-circle bg-skyblue"><span class="emoji">📝</span></div>
+                        <h3 class="ex-title">Short<br>Sentences</h3>
+                        <div class="stat-accuracy text-skyblue" data-ex="Short Sentences">Avg Accuracy: 0%</div>
+                        <div class="stat-words text-skyblue" data-ex="Short Sentences">Words Practiced: 0</div>
+                        <div class="btn-app-start bg-skyblue">Start</div>
                     </div>
-                    <div class="exercise-card glass-card" data-category="sentences">
-                        <div class="ex-header"><div class="ex-icon" style="background:#dbeafe; color:#2563eb;">💬</div><div class="ex-info"><h3>Short Sentences</h3><p>Practice fluency with simple sentences and sentence structures.</p></div></div>
-                        <div class="ex-meta"><span class="tag-diff diff-intermediate">Intermediate</span><div class="meta-item">⏱️ 10 min</div><div class="meta-item">📜 8 items</div></div>
-                        <button onclick="startCategory('sentences')" class="btn-start-ex" style="background:#2563eb;">Start Exercise</button>
+                    <div class="exercise-card glass-card app-card" data-category="consonants" onclick="startCategory('consonants', 'TH Sound Practice')">
+                        <div class="ex-icon-circle bg-deeporange"><span class="emoji">📢</span></div>
+                        <h3 class="ex-title">TH Sound<br>Practice</h3>
+                        <div class="stat-accuracy text-deeporange" data-ex="TH Sound Practice">Avg Accuracy: 0%</div>
+                        <div class="stat-words text-deeporange" data-ex="TH Sound Practice">Words Practiced: 0</div>
+                        <div class="btn-app-start bg-deeporange">Start</div>
+                    </div>
+                    <div class="exercise-card glass-card app-card" data-category="sentences" onclick="startCategory('sentences', 'Complex Sentences')">
+                        <div class="ex-icon-circle bg-skyblue"><span class="emoji">📚</span></div>
+                        <h3 class="ex-title">Complex<br>Sentences</h3>
+                        <div class="stat-accuracy text-skyblue" data-ex="Complex Sentences">Avg Accuracy: 0%</div>
+                        <div class="stat-words text-skyblue" data-ex="Complex Sentences">Words Practiced: 0</div>
+                        <div class="btn-app-start bg-skyblue">Start</div>
+                    </div>
+                    <div class="exercise-card glass-card app-card" data-category="fluency" onclick="startCategory('fluency', 'Tongue Twisters')">
+                        <div class="ex-icon-circle bg-violet"><span class="emoji">📈</span></div>
+                        <h3 class="ex-title">Tongue<br>Twisters</h3>
+                        <div class="stat-accuracy text-violet" data-ex="Tongue Twisters">Avg Accuracy: 0%</div>
+                        <div class="stat-words text-violet" data-ex="Tongue Twisters">Words Practiced: 0</div>
+                        <div class="btn-app-start bg-violet">Start</div>
+                    </div>
+                    <div class="exercise-card glass-card app-card" data-category="words" onclick="startCategory('words', 'Medical Terminology')">
+                        <div class="ex-icon-circle bg-crimson"><span class="emoji">❤️</span></div>
+                        <h3 class="ex-title">Medical<br>Terminology</h3>
+                        <div class="stat-accuracy text-crimson" data-ex="Medical Terminology">Avg Accuracy: 0%</div>
+                        <div class="stat-words text-crimson" data-ex="Medical Terminology">Words Practiced: 0</div>
+                        <div class="btn-app-start bg-crimson">Start</div>
+                    </div>
+                    <div class="exercise-card glass-card app-card" data-category="paragraphs" onclick="startCategory('paragraphs', 'Paragraph Reading')">
+                        <div class="ex-icon-circle bg-teal"><span class="emoji">📄</span></div>
+                        <h3 class="ex-title">Paragraph<br>Reading</h3>
+                        <div class="stat-accuracy text-teal" data-ex="Paragraph Reading">Avg Accuracy: 0%</div>
+                        <div class="stat-words text-teal" data-ex="Paragraph Reading">Words Practiced: 0</div>
+                        <div class="btn-app-start bg-teal">Start</div>
+                    </div>
+                    <div class="exercise-card glass-card app-card" data-category="self_exercise" onclick="startCategory('self_exercise', 'Self Exercise')">
+                        <div class="ex-icon-circle bg-red"><span class="emoji">🎤</span></div>
+                        <h3 class="ex-title">Self<br>Exercise</h3>
+                        <div class="stat-accuracy text-red" data-ex="Self Exercise">Avg Accuracy: 0%</div>
+                        <div class="stat-words text-red" data-ex="Self Exercise">Words Practiced: 0</div>
+                        <div class="btn-app-start bg-red">Start</div>
                     </div>
                 </div>
             </main>
         </div>
         <script>
             (function initTraining() {
-                const chips = document.querySelectorAll('.chip');
-                const cards = document.querySelectorAll('.exercise-card');
+                const chips = document.querySelectorAll('#categoryChips .chip');
+                const cards = document.querySelectorAll('#exerciseGrid .exercise-card');
                 chips.forEach(chip => {
                     chip.onclick = () => {
                         chips.forEach(c => c.classList.remove('active'));
                         chip.classList.add('active');
                         const filter = chip.dataset.filter;
                         cards.forEach(card => {
-                            if (filter === 'all' || card.dataset.category === filter) card.classList.remove('hidden');
-                            else card.classList.add('hidden');
+                            if (filter === 'all' || card.dataset.category === filter) card.style.display = 'flex';
+                            else card.style.display = 'none';
                         });
                     };
                 });
+                
+                // Fetch dynamic stats
+                const fetchStats = async () => {
+                    if (typeof Auth === 'undefined' || typeof API === 'undefined') return;
+                    const userId = Auth.getUserId();
+                    if (!userId) return;
+                    try {
+                        const res = await API.getExerciseStats(userId);
+                        if (res.status === 'success' && res.exercise_stats) {
+                            for (const [name, stat] of Object.entries(res.exercise_stats)) {
+                                document.querySelectorAll('#exerciseGrid .stat-accuracy[data-ex="' + name + '"]').forEach(el => {
+                                    el.textContent = 'Avg Accuracy: ' + stat.avg_accuracy + '%';
+                                });
+                                document.querySelectorAll('#exerciseGrid .stat-words[data-ex="' + name + '"]').forEach(el => {
+                                    el.textContent = 'Words Practiced: ' + stat.words_practiced;
+                                });
+                            }
+                        }
+                    } catch (e) {
+                        console.error('Error fetching exercise stats:', e);
+                    }
+                };
+                // Adding a timeout ensures elements are in DOM if this is templated
+                setTimeout(fetchStats, 100);
+                
+                // Listen for global stat updates (e.g. after a session finishes)
+                window.addEventListener('statsUpdated', fetchStats);
             })();
-            function startCategory(cat) {
+            function startCategory(cat, title) {
                 localStorage.setItem('selected_category', cat);
+                localStorage.setItem('selected_title', title);
                 if (window.Router) { 
-                    // All categories now use the direct multi-item practice flow
                     window.Router.navigate('practice');
                 } else { 
                     window.location.href = 'exercise.html'; 
@@ -413,7 +560,8 @@
             .legend-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
             .legend-item { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 600; color: #64748b; }
             .legend-color { width: 10px; height: 10px; border-radius: 50%; }
-            .accuracy-container { padding: 32px; margin-top: 32px; background: #fdfaf5; border: 1px solid #fef3c7; }
+            .accuracy-container { padding: 32px; margin-top: 32px; background: #fdfaf5; border: 1px solid #fef3c7; margin-bottom: 32px; }
+
         </style>
         <div class="main-wrapper">
             <main class="main-content">
@@ -471,16 +619,24 @@
 
                 async function initProgress() {
                     const userId = Auth.getUserId(); if (!userId) return;
+                    
+                    // Clear previous alerts
+                    const alert = document.getElementById('alert-progress');
+                    if (alert) alert.style.display = 'none';
+
+                    // Fetch Progress
                     try {
-                        const res = await API.getProgress(userId);
-                        if (res.status === 'success') { 
-                            updateUI(res); 
-                            populateAccuracyDisplay(res.daily_accuracy || []);
+                        const resProg = await API.getProgress(userId);
+                        if (resProg.status === 'success') { 
+                            updateUI(resProg); 
+                            populateAccuracyDisplay(resProg.daily_accuracy || []);
                             renderLegend();
+                        } else {
+                            showProgressAlert('Failed to load progress: ' + (resProg.message || 'Unknown error'), 'error');
                         }
                     } catch (error) { 
                         console.error('Error fetching progress:', error); 
-                        showProgressAlert('Error loading progress data. Please try again.', 'error');
+                        showProgressAlert('Error loading progress data. Please check your connection.', 'error');
                     }
                 }
 
@@ -545,10 +701,13 @@
                     `).join('');
                 }
 
+
                 initProgress();
                 window.addEventListener('pageLoaded', (e) => {
                     if (e.detail.page === 'progress') initProgress();
                 });
+                // Listen for global stat updates
+                window.addEventListener('statsUpdated', initProgress);
             })();
         </script>
     </template>
@@ -680,13 +839,13 @@
         <div class="main-wrapper">
             <main class="main-content">
                 <header class="page-header">
-                    <h1 style="font-size: 2rem; font-weight: 800; color: var(--primary-dark);">Practice Planner</h1>
-                    <p style="color: var(--text-muted);">Schedule your daily rehabilitation sessions.</p>
+                    <h1 style="font-size: 2rem; font-weight: 800; color: var(--primary-dark);">Schedule</h1>
+                    <p style="color: var(--text-muted);">Manage your practice sessions and reminders</p>
                 </header>
                 
                 <div class="current-time-card shadow">
-                    <div id="displayTime" style="font-size: 3rem; font-weight: 800;">12:00 PM</div>
-                    <div id="displayDate" style="font-size: 1.1rem; opacity: 0.8; font-weight: 600;">Friday, Feb 13, 2026</div>
+                    <div id="displayTimeMain" style="font-size: 3rem; font-weight: 800;"></div>
+                    <div id="displayDateMain" style="font-size: 1.1rem; opacity: 0.8; font-weight: 600;"></div>
                 </div>
 
                 <div class="schedule-layout">
@@ -866,18 +1025,20 @@
                 renderTimeSlots();
 
                 // Real-time Clock
-                setInterval(() => {
+                function updateClockMain() {
                     const nowClock = new Date();
-                    const getLocalDateStr = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                    const todayStr = getLocalDateStr(nowClock);
                     const options = { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' };
-                    if(document.getElementById('displayTime')) document.getElementById('displayTime').textContent = nowClock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                    if(document.getElementById('displayDate')) document.getElementById('displayDate').textContent = nowClock.toLocaleDateString('en-US', options);
+                    const timeEl = document.getElementById('displayTimeMain');
+                    const dateEl = document.getElementById('displayDateMain');
+                    if (timeEl) timeEl.textContent = nowClock.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    if (dateEl) dateEl.textContent = nowClock.toLocaleDateString('en-US', options);
                     
-                    if (selectedDateStr === todayStr && nowClock.getMinutes() === 0 && nowClock.getSeconds() === 0) {
+                    if (selectedDateStr === todayStrActual && nowClock.getMinutes() === 0 && nowClock.getSeconds() === 0) {
                         renderTimeSlots();
                     }
-                }, 1000);
+                }
+                updateClockMain();
+                setInterval(updateClockMain, 1000);
 
                 loadSchedules();
                 async function loadSchedules() { try { const res = await API.getSchedules(userId); if (res.status === 'success') { displaySchedules(res.schedules || []); } } catch (error) { console.error('Error:', error); } }
@@ -946,6 +1107,15 @@
                     alert.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     setTimeout(() => { if(alert) alert.style.display = 'none'; }, 3000); 
                 }
+
+                function updateRemoveOptionVisibility() {
+                    const picUrl = localStorage.getItem('profileImage');
+                    const isCustom = localStorage.getItem('isCustomProfile') === 'true';
+                    const removeOpt = document.getElementById('opt-remove-photo');
+                    if (removeOpt) {
+                        removeOpt.style.display = (picUrl && picUrl !== 'null' && picUrl !== 'undefined') ? 'flex' : 'none';
+                    }
+                }
             })();
         </script>
     </template>
@@ -973,7 +1143,9 @@
 
             /* Achievements Grid */
             .achievements-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
-            .achievement-card { padding: 24px; display: flex; align-items: center; gap: 20px; }
+            .achievement-card { padding: 24px; display: flex; flex-direction: column; align-items: stretch; gap: 16px; min-height: 140px; justify-content: space-between; }
+
+
             .achievement-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0; }
             .achievement-info { flex: 1; }
             .achievement-title { font-weight: 800; font-size: 1rem; margin-bottom: 4px; }
@@ -1024,32 +1196,103 @@
                     <aside class="settings-nav">
                         <div class="nav-header">Account</div>
                         <div class="settings-nav-item active" data-view="profile"><span>👤</span> Personal Information</div>
-                        <div class="settings-nav-item" data-view="achievements"><span>🏆</span> Achievements & Badges</div>
-                        <div class="settings-nav-item" data-view="privacy"><span>🛡️</span> Privacy & Security</div>
+                        <div class="settings-nav-item" data-view="achievements"><span>🏆</span> Achievements <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--primary)" style="vertical-align: middle; margin-top: -3px; margin: 0 2px;"><path d="M18.8,15.8c-0.8,0.7-1.9,1.1-3.2,1.3c-1,0.2-2.1,0.3-3.2,0.3c-1.6,0-3-0.4-4-1.2c-1.1-0.7-1.6-1.8-1.6-3.2 c0-1,0.3-1.8,0.8-2.6c0.5-0.7,1.3-1.4,2.3-1.9c0.2-0.1,0.5-0.2,0.9-0.4c0.4-0.1,0.6-0.2,0.8-0.3c-0.3-0.4-0.5-0.9-0.6-1.3 c-0.1-0.4-0.2-0.9-0.2-1.3c0-1.2,0.4-2.3,1.2-3.1c0.8-0.8,1.9-1.2,3.2-1.2s2.3,0.4,3,1.1c0.8,0.7,1.1,1.7,1.1,3s-0.2,1.8-0.7,2.5 c-0.5,0.8-1.3,1.5-2.5,2.3c1,0.4,1.8,0.9,2.4,1.5c0.6,0.6,0.8,1.3,0.8,2.1c0,0.9-0.3,1.6-0.9,2.1c-0.6,0.6-1.4,0.8-2.4,0.8 c-0.4,0-0.8-0.1-1.2-0.2c-0.4-0.1-0.7-0.2-0.9-0.3c0.4,0.4,0.8,0.8,1.3,1c0.5,0.3,1,0.4,1.6,0.4c1.2,0,2.3-0.4,3.4-1.2L18.8,15.8z M13.5,7.9c0.7-0.5,1.1-1,1.4-1.5c0.3-0.4,0.4-0.9,0.4-1.3c0-0.6-0.2-1.1-0.6-1.5c-0.4-0.3-0.9-0.5-1.5-0.5 c-0.6,0-1.1,0.2-1.5,0.6c-0.4,0.4-0.6,0.9-0.6,1.7c0,0.5,0.1,1,0.3,1.5c0.2,0.5,0.6,1.2,1.1,2c-0.3,0.1-0.6,0.2-0.9,0.3 c-0.3,0.1-0.6,0.3-0.7,0.3c-0.5,0.2-0.9,0.6-1.1,0.9c-0.2,0.4-0.3,0.8-0.3,1.3c0,0.7,0.2,1.3,0.7,1.7s1.1,0.6,1.9,0.6 c0.5,0,0.9-0.1,1.1-0.2s0.4-0.3,0.4-0.6c0-0.3-0.1-0.5-0.4-0.7c-0.2-0.2-0.7-0.5-1.3-0.9C11.3,9.7,10.8,9,10.8,8.3 c0-0.4,0.1-0.8,0.2-1.1C11.1,6.8,11.4,6.4,11.8,6L13.5,7.9z"/></svg> Badges</div>
+
+                        <div class="settings-nav-item" data-view="privacy"><span>🛡️</span> Privacy <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--primary)" style="vertical-align: middle; margin-top: -3px; margin: 0 2px;"><path d="M18.8,15.8c-0.8,0.7-1.9,1.1-3.2,1.3c-1,0.2-2.1,0.3-3.2,0.3c-1.6,0-3-0.4-4-1.2c-1.1-0.7-1.6-1.8-1.6-3.2 c0-1,0.3-1.8,0.8-2.6c0.5-0.7,1.3-1.4,2.3-1.9c0.2-0.1,0.5-0.2,0.9-0.4c0.4-0.1,0.6-0.2,0.8-0.3c-0.3-0.4-0.5-0.9-0.6-1.3 c-0.1-0.4-0.2-0.9-0.2-1.3c0-1.2,0.4-2.3,1.2-3.1c0.8-0.8,1.9-1.2,3.2-1.2s2.3,0.4,3,1.1c0.8,0.7,1.1,1.7,1.1,3s-0.2,1.8-0.7,2.5 c-0.5,0.8-1.3,1.5-2.5,2.3c1,0.4,1.8,0.9,2.4,1.5c0.6,0.6,0.8,1.3,0.8,2.1c0,0.9-0.3,1.6-0.9,2.1c-0.6,0.6-1.4,0.8-2.4,0.8 c-0.4,0-0.8-0.1-1.2-0.2c-0.4-0.1-0.7-0.2-0.9-0.3c0.4,0.4,0.8,0.8,1.3,1c0.5,0.3,1,0.4,1.6,0.4c1.2,0,2.3-0.4,3.4-1.2L18.8,15.8z M13.5,7.9c0.7-0.5,1.1-1,1.4-1.5c0.3-0.4,0.4-0.9,0.4-1.3c0-0.6-0.2-1.1-0.6-1.5c-0.4-0.3-0.9-0.5-1.5-0.5 c-0.6,0-1.1,0.2-1.5,0.6c-0.4,0.4-0.6,0.9-0.6,1.7c0,0.5,0.1,1,0.3,1.5c0.2,0.5,0.6,1.2,1.1,2c-0.3,0.1-0.6,0.2-0.9,0.3 c-0.3,0.1-0.6,0.3-0.7,0.3c-0.5,0.2-0.9,0.6-1.1,0.9c-0.2,0.4-0.3,0.8-0.3,1.3c0,0.7,0.2,1.3,0.7,1.7s1.1,0.6,1.9,0.6 c0.5,0,0.9-0.1,1.1-0.2s0.4-0.3,0.4-0.6c0-0.3-0.1-0.5-0.4-0.7c-0.2-0.2-0.7-0.5-1.3-0.9C11.3,9.7,10.8,9,10.8,8.3 c0-0.4,0.1-0.8,0.2-1.1C11.1,6.8,11.4,6.4,11.8,6L13.5,7.9z"/></svg> Security</div>
                         <div class="nav-header">Support</div>
-                        <div class="settings-nav-item" data-view="help"><span>📘</span> Help & FAQs</div>
+                        <div class="settings-nav-item" data-view="help"><span>📘</span> Help <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--primary)" style="vertical-align: middle; margin-top: -3px; margin: 0 2px;"><path d="M18.8,15.8c-0.8,0.7-1.9,1.1-3.2,1.3c-1,0.2-2.1,0.3-3.2,0.3c-1.6,0-3-0.4-4-1.2c-1.1-0.7-1.6-1.8-1.6-3.2 c0-1,0.3-1.8,0.8-2.6c0.5-0.7,1.3-1.4,2.3-1.9c0.2-0.1,0.5-0.2,0.9-0.4c0.4-0.1,0.6-0.2,0.8-0.3c-0.3-0.4-0.5-0.9-0.6-1.3 c-0.1-0.4-0.2-0.9-0.2-1.3c0-1.2,0.4-2.3,1.2-3.1c0.8-0.8,1.9-1.2,3.2-1.2s2.3,0.4,3,1.1c0.8,0.7,1.1,1.7,1.1,3s-0.2,1.8-0.7,2.5 c-0.5,0.8-1.3,1.5-2.5,2.3c1,0.4,1.8,0.9,2.4,1.5c0.6,0.6,0.8,1.3,0.8,2.1c0,0.9-0.3,1.6-0.9,2.1c-0.6,0.6-1.4,0.8-2.4,0.8 c-0.4,0-0.8-0.1-1.2-0.2c-0.4-0.1-0.7-0.2-0.9-0.3c0.4,0.4,0.8,0.8,1.3,1c0.5,0.3,1,0.4,1.6,0.4c1.2,0,2.3-0.4,3.4-1.2L18.8,15.8z M13.5,7.9c0.7-0.5,1.1-1,1.4-1.5c0.3-0.4,0.4-0.9,0.4-1.3c0-0.6-0.2-1.1-0.6-1.5c-0.4-0.3-0.9-0.5-1.5-0.5 c-0.6,0-1.1,0.2-1.5,0.6c-0.4,0.4-0.6,0.9-0.6,1.7c0,0.5,0.1,1,0.3,1.5c0.2,0.5,0.6,1.2,1.1,2c-0.3,0.1-0.6,0.2-0.9,0.3 c-0.3,0.1-0.6,0.3-0.7,0.3c-0.5,0.2-0.9,0.6-1.1,0.9c-0.2,0.4-0.3,0.8-0.3,1.3c0,0.7,0.2,1.3,0.7,1.7s1.1,0.6,1.9,0.6 c0.5,0,0.9-0.1,1.1-0.2s0.4-0.3,0.4-0.6c0-0.3-0.1-0.5-0.4-0.7c-0.2-0.2-0.7-0.5-1.3-0.9C11.3,9.7,10.8,9,10.8,8.3 c0-0.4,0.1-0.8,0.2-1.1C11.1,6.8,11.4,6.4,11.8,6L13.5,7.9z"/></svg> FAQs</div>
                         <div class="settings-nav-item" data-view="chatbot"><span>🤖</span> AI ChatBot Assistant</div>
                     </aside>
 
                     <div class="settings-content">
                         <!-- Personal Information -->
                         <div class="settings-view active" id="view-profile">
-                            <div class="glass-card" style="padding: 40px; position: relative;">
-                                <!-- Profile Header -->
-                                <div style="display: flex; gap: 24px; align-items: center; margin-bottom: 40px;">
-                                    <div style="position: relative;">
-                                        <div id="profile-pic-container" style="width: 100px; height: 100px; border-radius: 50%; background: #eef2ff; border: 4px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; overflow: hidden;">
-                                            <svg viewBox="0 0 24 24" width="60" height="60" fill="#6366f1"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                            
+                            <!-- App-style Header -->
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding: 0 10px;">
+                                <button type="button" id="btn-back-to-home" style="display: flex; align-items: center; gap: 8px; color: #2563eb; font-weight: 600; font-size: 1.15rem; background: none; border: none; padding: 0; cursor: pointer;" onclick="document.querySelector('.sidebar-item[data-view=\'home\']').click()">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                                    Back
+                                </button>
+                                <button type="button" id="btn-edit-profile" style="color: #2563eb; font-weight: 700; font-size: 1.15rem; background: none; border: none; padding: 0; cursor: pointer; transition: all 0.2s;">Edit</button>
+                            </div>
+
+                            <!-- Personal Information Title -->
+                            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 40px; padding: 0 10px;">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="#2563eb"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                                <h2 style="margin: 0; font-weight: 800; font-size: 1.8rem; color: #0f172a;">Personal Information</h2>
+                            </div>
+
+                            <div style="padding: 20px; position: relative;">
+                                <!-- Profile Header (Centered Picture) -->
+                                <div style="display: flex; flex-direction: column; align-items: center; margin-bottom: 40px;">
+                                    <div style="position: relative; cursor: pointer;" id="profile-pic-trigger">
+                                        <!-- Profile picture circle -->
+                                        <div id="profile-pic-container" style="width: 140px; height: 140px; border-radius: 50%; border: 4px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; overflow: hidden; background: #2563eb; transition: all 0.3s; position: relative;">
+                                            <!-- Default blue avatar (Google-style) -->
+                                            <div id="default-avatar" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: absolute; top: 0; left: 0; z-index: 1;">
+                                                <svg width="70" height="70" viewBox="0 0 24 24" fill="white" style="display: block; opacity: 0.9;">
+                                                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                                                </svg>
+                                            </div>
+                                            <img id="user-profile-img" src="" alt="Profile" style="width: 100%; height: 100%; object-fit: cover; display: none; position: absolute; top: 0; left: 0; z-index: 2; border-radius: 50%;">
+                                            <script>
+                                                (function() {
+                                                    const picUrl = localStorage.getItem('profileImage');
+                                                    const isCustom = localStorage.getItem('isCustomProfile') === 'true';
+                                                    if (picUrl && picUrl !== 'null' && picUrl !== 'undefined' && isCustom) {
+                                                        const img = document.getElementById('user-profile-img');
+                                                        const def = document.getElementById('default-avatar');
+                                                        if (img && def) {
+                                                            const BASE = (typeof window.BASE_URL !== 'undefined') ? window.BASE_URL : 'http://10.196.124.173:5000/';
+                                                            const fullUrl = picUrl.startsWith('http') ? picUrl : (BASE + (picUrl.startsWith('/') ? picUrl.slice(1) : picUrl));
+                                                            img.onerror = () => {
+                                                                img.style.display = 'none';
+                                                                def.style.display = 'flex';
+                                                            };
+                                                            img.onload = () => {
+                                                                def.style.display = 'none';
+                                                            };
+                                                            img.src = fullUrl;
+                                                            img.style.display = 'block';
+                                                        }
+                                                    }
+                                                })();
+                                            </script>
                                         </div>
-                                        <div id="edit-pic-btn" style="position: absolute; bottom: 0; right: 0; background: var(--primary); color: white; width: 32px; height: 32px; border-radius: 50%; border: 3px solid white; display: none; align-items: center; justify-content: center; cursor: pointer;">
-                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                                        <!-- Badge: Hidden until edit mode -->
+                                        <div id="edit-pic-btn" style="position: absolute; bottom: 8px; right: 8px; background: #0f172a; color: white; width: 44px; height: 44px; border-radius: 50%; display: none; align-items: center; justify-content: center; transition: all 0.2s; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 10; cursor: pointer;">
+                                            <svg id="camera-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                                         </div>
+
+                                        <!-- Photo Options Dropdown -->
+                                        <div id="photo-options-menu" style="display: none; position: absolute; top: 110%; left: 50%; transform: translateX(-50%); background: white; border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.18); border: 1px solid #e2e8f0; z-index: 1000; width: 230px; overflow: hidden;">
+                                            <div id="opt-take-photo" style="padding: 13px 18px; display: flex; align-items: center; gap: 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9; font-weight: 600; font-size: 0.9rem; color: #1e293b; transition: background 0.15s;" onmouseenter="this.style.background='#f8fafc'" onmouseleave="this.style.background='white'">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                                                Take Photo
+                                            </div>
+                                            <div id="opt-choose-device" style="padding: 13px 18px; display: flex; align-items: center; gap: 12px; cursor: pointer; border-bottom: 1px solid #f1f5f9; font-weight: 600; font-size: 0.9rem; color: #1e293b; transition: background 0.15s;" onmouseenter="this.style.background='#f8fafc'" onmouseleave="this.style.background='white'">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                                Choose from Device
+                                            </div>
+                                            <div id="opt-remove-photo" style="display: none; padding: 13px 18px; align-items: center; gap: 12px; cursor: pointer; font-weight: 600; font-size: 0.9rem; color: #ef4444; transition: background 0.15s;" onmouseenter="this.style.background='#fff5f5'" onmouseleave="this.style.background='white'">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                                Remove Photo
+                                            </div>
+                                        </div>
+
+                                        <!-- Camera Capture Modal (getUserMedia) -->
+                                        <div id="camera-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; align-items: center; justify-content: center; flex-direction: column; gap: 20px;">
+                                            <video id="camera-preview" autoplay playsinline style="width: 320px; height: 320px; border-radius: 50%; object-fit: cover; border: 5px solid white; box-shadow: 0 0 40px rgba(255,255,255,0.2);"></video>
+                                            <div style="display: flex; gap: 16px;">
+                                                <button id="btn-capture" style="background: white; color: #2563eb; border: none; border-radius: 50px; padding: 14px 32px; font-weight: 800; font-size: 1rem; cursor: pointer;">📸 Capture</button>
+                                                <button id="btn-cancel-camera" style="background: rgba(255,255,255,0.15); color: white; border: 2px solid rgba(255,255,255,0.4); border-radius: 50px; padding: 14px 32px; font-weight: 700; font-size: 1rem; cursor: pointer;">Cancel</button>
+                                            </div>
+                                            <canvas id="capture-canvas" style="display:none;"></canvas>
+                                        </div>
+
+                                        <input type="file" id="profile-file-input" accept="image/jpeg,image/png,image/jpg,image/webp" style="display: none;">
                                     </div>
-                                    <div>
-                                        <h3 id="profile-name-display" style="margin: 0; font-weight: 800; font-size: 1.5rem;">User Name</h3>
-                                        <p id="profile-email-display" style="color: var(--text-muted); margin: 4px 0 0;">user@example.com</p>
-                                    </div>
-                                    <button type="button" class="btn-outline" id="btn-edit-profile" style="margin-left: auto; width: auto; padding: 8px 16px; border-radius: 10px;">Edit</button>
                                 </div>
 
                                 <div id="alert-profile" class="alert"></div>
@@ -1086,21 +1329,34 @@
                                 </form>
                             </div>
                         </div>
-
                         <!-- Achievements & Badges -->
                         <div class="settings-view" id="view-achievements">
                             <div class="glass-card" style="padding: 40px;">
                                 <h3 style="margin-bottom: 24px; font-weight: 800;">Your Achievements</h3>
                                 <div class="achievements-grid" id="achievements-list">
-                                    <div class="glass-card achievement-card"><div class="achievement-icon" style="background: #ef4444;">🌱</div><div class="achievement-info"><div class="achievement-title">First Steps</div><div class="achievement-desc" id="achievement-first-steps">0/1</div></div></div>
-                                    <div class="glass-card achievement-card"><div class="achievement-icon" style="background: #FF6B00;">🔥</div><div class="achievement-info"><div class="achievement-title">Dedicated Learner</div><div class="achievement-desc" id="achievement-streak">0 Day Streak</div></div></div>
-                                    <div class="glass-card achievement-card" style="flex-direction: column; align-items: flex-start;"><div style="display: flex; align-items: center; gap: 20px; width: 100%;"><div class="achievement-icon" style="background: #FFD700;">🎯</div><div class="achievement-info"><div class="achievement-title">Master Pronunciation</div><div class="achievement-desc">Reach 90% Avg Accuracy</div></div><div style="font-weight: 800; color: #FFD700;" id="txt-accuracy">0%</div></div><div class="achievement-progress" style="width: 100%;"><div class="progress-fill" id="pb-accuracy" style="background: #FFD700;"></div></div></div>
-                                    <div class="glass-card achievement-card" style="flex-direction: column; align-items: flex-start;"><div style="display: flex; align-items: center; gap: 20px; width: 100%;"><div class="achievement-icon" style="background: #3B82F6;">📖</div><div class="achievement-info"><div class="achievement-title">Word Champion</div><div class="achievement-desc">Practice 100 Words</div></div><div style="font-weight: 800; color: #3B82F6;" id="txt-words">0/100</div></div><div class="achievement-progress" style="width: 100%;"><div class="progress-fill" id="pb-words" style="background: #3B82F6;"></div></div></div>
-                                    <div class="glass-card achievement-card" style="flex-direction: column; align-items: flex-start;"><div style="display: flex; align-items: center; gap: 20px; width: 100%;"><div class="achievement-icon" style="background: #F59E0B;">👑</div><div class="achievement-info"><div class="achievement-title">Consistency King</div><div class="achievement-desc">Complete 30 Sessions</div></div><div style="font-weight: 800; color: #F59E0B;" id="txt-sessions">0/30</div></div><div class="achievement-progress" style="width: 100%;"><div class="progress-fill" id="pb-sessions" style="background: #F59E0B;"></div></div></div>
-                                    <div class="glass-card achievement-card" style="flex-direction: column; align-items: flex-start;"><div style="display: flex; align-items: center; gap: 20px; width: 100%;"><div class="achievement-icon" style="background: #FF3B30;">✨</div><div class="achievement-info"><div class="achievement-title">Perfect Score</div><div class="achievement-desc">Unlock a 100% Score</div></div><div style="font-weight: 800; color: #FF3B30;" id="txt-perfect">0/1</div></div><div class="achievement-progress" style="width: 100%;"><div class="progress-fill" id="pb-perfect" style="background: #FF3B30;"></div></div></div>
+                                    <div class="glass-card achievement-card" style="border-color: rgba(239, 68, 68, 0.5);"><div style="display: flex; align-items: center; gap: 20px;"><div class="achievement-icon" style="background: #ef4444;">🌱</div><div class="achievement-info"><div class="achievement-title">First Steps</div><div class="achievement-desc" id="achievement-first-steps">0/1</div></div></div><div style="height: 6px; margin-top: 8px;"></div></div>
+
+
+                                    <div class="glass-card achievement-card" style="border-color: rgba(255, 107, 0, 0.5);"><div style="display: flex; align-items: center; gap: 20px;"><div class="achievement-icon" style="background: #FF6B00;">🔥</div><div class="achievement-info"><div class="achievement-title">Dedicated Learner</div><div class="achievement-desc" id="achievement-streak">0 Day Streak</div></div></div><div style="height: 6px; margin-top: 8px;"></div></div>
+
+
+                                    <div class="glass-card achievement-card" style="border-color: rgba(255, 215, 0, 0.5);"><div style="display: flex; align-items: center; gap: 20px; width: 100%;"><div class="achievement-icon" style="background: #FFD700;">🎯</div><div class="achievement-info"><div class="achievement-title">Master Pronunciation</div><div class="achievement-desc">Reach 100% Avg Accuracy</div></div><div style="font-weight: 800; color: #FFD700;" id="txt-accuracy">0%</div></div><div class="achievement-progress" style="width: 100%;"><div class="progress-fill" id="pb-accuracy" style="background: #FFD700;"></div></div></div>
+
+
+                                    <div class="glass-card achievement-card" style="border-color: rgba(59, 130, 246, 0.5);"><div style="display: flex; align-items: center; gap: 20px; width: 100%;"><div class="achievement-icon" style="background: #3B82F6;">📖</div><div class="achievement-info"><div class="achievement-title">Word Champion</div><div class="achievement-desc">Practice 100 Words</div></div><div style="font-weight: 800; color: #3B82F6;" id="txt-words">0/100</div></div><div class="achievement-progress" style="width: 100%;"><div class="progress-fill" id="pb-words" style="background: #3B82F6;"></div></div></div>
+
+
+                                    <div class="glass-card achievement-card" style="border-color: rgba(245, 158, 11, 0.5);"><div style="display: flex; align-items: center; gap: 20px; width: 100%;"><div class="achievement-icon" style="background: #F59E0B;">👑</div><div class="achievement-info"><div class="achievement-title">Consistency King</div><div class="achievement-desc">Complete 30 Sessions</div></div><div style="font-weight: 800; color: #F59E0B;" id="txt-sessions">0/30</div></div><div class="achievement-progress" style="width: 100%;"><div class="progress-fill" id="pb-sessions" style="background: #F59E0B;"></div></div></div>
+
+
+                                    <div class="glass-card achievement-card" style="border-color: rgba(255, 59, 48, 0.5);"><div style="display: flex; align-items: center; gap: 20px; width: 100%;"><div class="achievement-icon" style="background: #FF3B30;">✨</div><div class="achievement-info"><div class="achievement-title">Perfect Score</div><div class="achievement-desc">Unlock a 100% Score</div></div><div style="font-weight: 800; color: #FF3B30;" id="txt-perfect">0/1</div></div><div class="achievement-progress" style="width: 100%;"><div class="progress-fill" id="pb-perfect" style="background: #FF3B30;"></div></div></div>
+
+
                                 </div>
                             </div>
                         </div>
+
+
 
                         <!-- Privacy & Security -->
                         <div class="settings-view" id="view-privacy">
@@ -1166,24 +1422,100 @@
 
                         <!-- Help & FAQs -->
                         <div class="settings-view" id="view-help">
-                            <div class="glass-card" style="padding: 40px;">
-                                <h3 style="margin-bottom: 24px; font-weight: 800;">Help & FAQs</h3>
-                                <div class="accordion">
-                                    <div class="accordion-item"><div class="accordion-header" onclick="this.parentElement.classList.toggle('active')"><h4>What is SpeakWell?</h4><span class="accordion-icon">▾</span></div><div class="accordion-panel"><div class="accordion-content">SpeakWell is an AI-powered speech training platform that helps users improve pronunciation and confidence.</div></div></div>
-                                    <div class="accordion-item"><div class="accordion-header" onclick="this.parentElement.classList.toggle('active')"><h4>How do I start training?</h4><span class="accordion-icon">▾</span></div><div class="accordion-panel"><div class="accordion-content">Go to the Training page and choose any category like Vowels or Words to begin.</div></div></div>
-                                    <div class="accordion-item"><div class="accordion-header" onclick="this.parentElement.classList.toggle('active')"><h4>How does it track accuracy?</h4><span class="accordion-icon">▾</span></div><div class="accordion-panel"><div class="accordion-content">Our AI compares your speech with the target text to calculate a real-time pronunciation score.</div></div></div>
+                            <div style="margin-bottom: 32px;">
+                                <h3 style="font-size: 24px; font-weight: 800; color: #111827; margin: 0;">Help & FAQs</h3>
+                            </div>
+
+                            <div class="section-label" style="font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 16px;">Frequently Asked Questions</div>
+                            <div class="card" style="background: white; border-radius: 20px; padding: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); margin-bottom: 32px; border: 1px solid var(--border-color);">
+                                <div class="faq-item" style="border-bottom: 1px solid #F3F4F6;">
+                                    <button class="faq-header" onclick="toggleAccordion(this)" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 16px; cursor: pointer; border: none; background: none; text-align: left;">
+                                        <span style="font-size: 16px; font-weight: 600; color: #374151;">How do I start my first exercise?</span>
+                                        <svg class="arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.3s ease; color: var(--text-muted);"><path d="M6 9l6 6 6-6"/></svg>
+                                    </button>
+                                    <div class="faq-answer" style="max-height: 0; overflow: hidden; transition: all 0.3s ease; padding: 0 16px; color: var(--text-muted); font-size: 14px; line-height: 1.6;">
+                                        <div style="padding-bottom: 20px;">Go to the Training tab, select an exercise category, and tap "Start Session".</div>
+                                    </div>
                                 </div>
-                                <div class="support-cta"><h4 style="font-weight: 800;">Still have questions?</h4><p style="color: var(--text-muted); font-size: 0.9rem;">Reach out to our support team.</p><a href="mailto:aispeakwell@gmail.com" class="btn-support">Email Support</a></div>
+                                <div class="faq-item" style="border-bottom: 1px solid #F3F4F6;">
+                                    <button class="faq-header" onclick="toggleAccordion(this)" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 16px; cursor: pointer; border: none; background: none; text-align: left;">
+                                        <span style="font-size: 16px; font-weight: 600; color: #374151;">Why is my microphone not working?</span>
+                                        <svg class="arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.3s ease; color: var(--text-muted);"><path d="M6 9l6 6 6-6"/></svg>
+                                    </button>
+                                    <div class="faq-answer" style="max-height: 0; overflow: hidden; transition: all 0.3s ease; padding: 0 16px; color: var(--text-muted); font-size: 14px; line-height: 1.6;">
+                                        <div style="padding-bottom: 20px;">Check your browser permissions and ensure microphone access is enabled for this app.</div>
+                                    </div>
+                                </div>
+                                <div class="faq-item" style="border-bottom: 1px solid #F3F4F6;">
+                                    <button class="faq-header" onclick="toggleAccordion(this)" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 16px; cursor: pointer; border: none; background: none; text-align: left;">
+                                        <span style="font-size: 16px; font-weight: 600; color: #374151;">Can I use the app offline?</span>
+                                        <svg class="arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.3s ease; color: var(--text-muted);"><path d="M6 9l6 6 6-6"/></svg>
+                                    </button>
+                                    <div class="faq-answer" style="max-height: 0; overflow: hidden; transition: all 0.3s ease; padding: 0 16px; color: var(--text-muted); font-size: 14px; line-height: 1.6;">
+                                        <div style="padding-bottom: 20px;">No. The app requires an active internet connection to process speech and save progress.</div>
+                                    </div>
+                                </div>
+                                <div class="faq-item" style="border-bottom: 1px solid #F3F4F6;">
+                                    <button class="faq-header" onclick="toggleAccordion(this)" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 16px; cursor: pointer; border: none; background: none; text-align: left;">
+                                        <span style="font-size: 16px; font-weight: 600; color: #374151;">How is my accuracy calculated?</span>
+                                        <svg class="arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.3s ease; color: var(--text-muted);"><path d="M6 9l6 6 6-6"/></svg>
+                                    </button>
+                                    <div class="faq-answer" style="max-height: 0; overflow: hidden; transition: all 0.3s ease; padding: 0 16px; color: var(--text-muted); font-size: 14px; line-height: 1.6;">
+                                        <div style="padding-bottom: 20px;">AI analyzes your pronunciation and compares it with correct patterns to generate accuracy scores.</div>
+                                    </div>
+                                </div>
+                                <div class="faq-item">
+                                    <button class="faq-header" onclick="toggleAccordion(this)" style="width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 16px; cursor: pointer; border: none; background: none; text-align: left;">
+                                        <span style="font-size: 16px; font-weight: 600; color: #374151;">How long should I practice daily?</span>
+                                        <svg class="arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.3s ease; color: var(--text-muted);"><path d="M6 9l6 6 6-6"/></svg>
+                                    </button>
+                                    <div class="faq-answer" style="max-height: 0; overflow: hidden; transition: all 0.3s ease; padding: 0 16px; color: var(--text-muted); font-size: 14px; line-height: 1.6;">
+                                        <div style="padding-bottom: 20px;">We recommend 10-15 minutes daily for best results. Consistency is key!</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="section-label" style="font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 16px;">Resources</div>
+                            <div class="card" style="background: white; border-radius: 20px; padding: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); margin-bottom: 32px; border: 1px solid var(--border-color);">
+                                <a href="#" onclick="window.Router.navigate('home')" class="resource-row" style="display: flex; align-items: center; padding: 20px 16px; gap: 16px; text-decoration: none; color: inherit;">
+                                    <svg class="resource-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary-light);"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                                    <span class="resource-title" style="flex: 1; font-size: 16px; font-weight: 600; color: #374151;">Training Tips</span>
+                                    <svg class="arrow-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-muted);"><path d="M9 18l6-6-6-6"/></svg>
+                                </a>
+                            </div>
+
+                            <div class="section-label" style="font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 16px;">Email Support</div>
+                            <div class="card support-card" style="background: white; border-radius: 20px; padding: 32px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); margin-bottom: 32px; border: 1px solid var(--border-color);">
+                                <div class="support-text" style="color: var(--text-muted); font-size: 15px; line-height: 1.6; margin-bottom: 24px;">
+                                    If you have any questions, issues, or feedback about the app, you can contact our support team through email.
+                                </div>
+                                <div class="support-email" style="display: flex; align-items: center; gap: 12px; margin-bottom: 32px;">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary-light);"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                                    <span class="email-address" style="color: var(--primary); font-size: 16px; font-weight: 700;">aispeakwell@gmail.com</span>
+                                </div>
+                                <button onclick="location.href='mailto:aispeakwell@gmail.com'" class="btn-send" style="width: 100%; background-color: var(--primary-light); color: white; border: none; padding: 18px; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; transition: background 0.2s;">Send Email</button>
                             </div>
                         </div>
 
-                        <!-- ChatBot Placeholder -->
+                        <!-- AI ChatBot Assistant (Direct Integration) -->
                         <div class="settings-view" id="view-chatbot">
-                            <div class="glass-card" style="padding: 60px; text-align: center;">
-                                <div style="background: #eef2ff; width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 32px; color: var(--primary);"><svg viewBox="0 0 24 24" width="60" height="60" fill="currentColor"><path d="M21 11.5V11c0-4.97-4.03-9-9-9s-9 4.03-9 9v.5C1.81 12.06 1 13.44 1 15v2c0 1.56.81 2.94 2 3.5v.5c0 1.1.9 2 2 2h2c1.1 0 2-.9 2-2v-7c0-1.1-.9-2-2-2H5V11c0-3.87 3.13-7 7-7s7 3.13 7 7v.5h-2c-1.1 0-2 .9-2 2v7c0 1.1.9 2 2 2h2c1.1 0 2-.9 2-2v-.5c1.19-.56 2-1.94 2-3.5v-2c0-1.56-.81-2.94-2-3.5z"/></svg></div>
-                                <h2 style="font-weight: 800; margin-bottom: 16px;">AI ChatBot Assistant</h2>
-                                <p style="color: var(--text-muted); margin-bottom: 32px;">Need help with your exercises or have questions about speech therapy? Our AI is here for you 24/7.</p>
-                                <button class="btn-primary" onclick="window.Router.navigate('chatbot')" style="width: auto; padding: 16px 40px;">Launch Assistant</button>
+                            <header class="page-header" style="display: flex; align-items: center; gap: 16px; background: #F6F5F3; padding: 24px; border-radius: 24px 24px 0 0; margin-bottom: 0; box-shadow: 0 2px 4px rgba(0,0,0,0.02); border: 1px solid var(--border-color); border-bottom: none;">
+                                <div style="width: 52px; height: 52px; background: #2563eb; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: 700; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);">?</div>
+                                <div style="flex: 1;">
+                                    <h3 style="font-size: 1.25rem; font-weight: 800; color: #111827; margin: 0;">SpeakWell AI</h3>
+                                    <p style="color: #10b981; font-size: 1rem; font-weight: 700; margin: 2px 0 0;">• Online</p>
+                                </div>
+                            </header>
+                            <div class="glass-card chat-container" style="background: #EAE8E5; height: 560px; border-radius: 0 0 24px 24px; box-shadow: inset 0 2px 10px rgba(0,0,0,0.02); overflow: hidden; border-top: none; display: flex; flex-direction: column;">
+                                <div class="chat-messages" id="settingsChatMessages" style="flex: 1; padding: 24px; background: transparent; display: flex; flex-direction: column; gap: 12px; overflow-y: auto;">
+                                    <div class="message msg-bot" style="background: #E0E7FF; color: #1e40af; border-radius: 12px 12px 12px 4px; padding: 16px 20px; max-width: 100%; align-self: flex-start; box-shadow: 0 2px 5px rgba(0,0,0,0.02); font-weight: 500;">Hello! I'm your SpeakWell assistant. How can I help you with your training today?</div>
+                                </div>
+                                <form class="chat-input-area" id="settingsChatForm" style="background: #F3F2F0; padding: 16px 20px; display: flex; gap: 12px; align-items: center; border-top: 1px solid rgba(0,0,0,0.05);">
+                                    <input type="text" id="settingsUserInput" class="chat-input" placeholder="Type a message..." required style="flex: 1; height: 50px; background: transparent; border: none; font-size: 1rem; color: #374151; outline: none; padding: 0 8px;">
+                                    <button type="submit" id="btnSendSettingsChat" style="min-width: 28px; height: 28px; background: none; border: none; cursor: pointer; color: #2563eb; display: flex; align-items: center; justify-content: center; padding: 0;">
+                                        <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </div>
@@ -1205,8 +1537,14 @@
                     if (activeNavItem && activeView) {
                         activeNavItem.classList.add('active');
                         activeView.classList.add('active');
-                        if (save) localStorage.setItem('active_settings_view', viewName);
                         
+                        // Update history state to remember this sub-view for back/forward navigation
+                        if (save && window.Router) {
+                            const state = { page: 'settings', view: viewName };
+                            window.history.pushState(state, '', window.location.href);
+                            window.Router.currentState = state;
+                        }
+
                         // Refresh data for specific views
                         if (viewName === 'achievements') loadAchievements();
                         if (viewName === 'privacy') togglePrivacyView('menu');
@@ -1217,24 +1555,357 @@
                     item.onclick = () => switchView(item.dataset.view);
                 });
 
-                // Restore last active view or default to profile
-                const lastView = localStorage.getItem('active_settings_view') || 'profile';
-                switchView(lastView, false);
+                // Default to Personal Information (profile) view initially
+                switchView('profile', false);
+
+                // Listen for pageLoaded events to reset the view when the Settings link is clicked again
+                window.addEventListener('pageLoaded', (e) => {
+                    if (e.detail && e.detail.page === 'settings') {
+                        // If this is a re-nav (clicked Settings link while on Settings), reset to profile
+                        if (e.detail.renav) {
+                            switchView('profile', false);
+                            return;
+                        }
+
+                        // If we have a state with a specific view (from back/forward), use it
+                        if (e.detail.state && e.detail.state.view) {
+                            switchView(e.detail.state.view, false);
+                        } else {
+                            // Default to profile for fresh navigations
+                            switchView('profile', false);
+                        }
+                    }
+                });
+
+
 
                 // Privacy Sub-view Toggle
                 window.togglePrivacyView = (view) => { document.querySelectorAll('#view-privacy .privacy-sub-view').forEach(v => v.classList.remove('active')); if (view === 'menu') document.getElementById('privacy-menu').classList.add('active'); else if (view === 'password') document.getElementById('sub-view-password').classList.add('active'); else if (view === 'phone') document.getElementById('sub-view-phone').classList.add('active'); };
+                
+                // Chatbot Logic Initialization
+                const chatMessages = document.getElementById('settingsChatMessages');
+                const chatForm = document.getElementById('settingsChatForm');
+                const userInput = document.getElementById('settingsUserInput');
+                const btnSend = document.getElementById('btnSendSettingsChat');
+
+                const SYSTEM_PROMPT = `You are an AI chatbot inside the SpeakWell platform. Your name: SpeakWell Assistant.
+PRIMARY RULE: You must ONLY respond to SpeakWell related topics (speech therapy, exercises, progress, stats, settings, etc.).
+OUT-OF-SCOPE: If asked about non-app topics, reply precisely with: "Sorry, I am your SpeakWell Assistant and I can only answer questions related to this app."
+TONE: Friendly, Motivational, Supportive, Professional.`;
+
+                if(chatForm) {
+                    chatForm.onsubmit = async (e) => {
+                        e.preventDefault();
+                        const text = userInput.value.trim();
+                        if (!text) return;
+
+                        addChatMessage(text, 'user');
+                        userInput.value = '';
+                        userInput.disabled = true;
+                        btnSend.disabled = true;
+
+                        try {
+                            const data = {
+                                contents: [{ parts: [{ text: `${SYSTEM_PROMPT}\n\nUser Question: ${text}` }] }]
+                            };
+                            const res = await API.chatWithGemini("gemini-2.5-flash", data);
+                            if (res && res.candidates && res.candidates[0].content.parts[0].text) {
+                                addChatMessage(res.candidates[0].content.parts[0].text, 'bot');
+                            } else throw new Error("Invalid response");
+                        } catch (err) {
+                            addChatMessage(`Error: ${err.message}. Try again later.`, 'bot');
+                        } finally {
+                            userInput.disabled = false;
+                            btnSend.disabled = false;
+                            userInput.focus();
+                        }
+                    };
+                }
+
+                function addChatMessage(text, type) {
+                    if(!chatMessages) return;
+                    const msg = document.createElement('div');
+                    msg.className = `message msg-${type}`;
+                    msg.textContent = text;
+                    if(type === 'user') {
+                        msg.style.cssText = "background: #2563eb; color: white; border-radius: 12px 12px 4px 12px; padding: 16px 20px; max-width: 100%; align-self: flex-end; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.15); font-weight: 500; font-family:'Outfit';";
+                    } else {
+                        msg.style.cssText = "background: #E0E7FF; color: #1e40af; border-radius: 12px 12px 12px 4px; padding: 16px 20px; max-width: 100%; align-self: flex-start; box-shadow: 0 2px 5px rgba(0,0,0,0.02); font-weight: 500; font-family:'Outfit';";
+                    }
+                    chatMessages.appendChild(msg);
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }
+                
+                window.toggleAccordion = (btn) => {
+                    const item = btn.parentElement;
+                    const answer = item.querySelector('.faq-answer');
+                    const isActive = item.classList.contains('active');
+                    
+                    // Close all others
+                    document.querySelectorAll('#view-help .faq-item').forEach(i => {
+                        i.classList.remove('active');
+                        const ans = i.querySelector('.faq-answer');
+                        if(ans) ans.style.maxHeight = '0';
+                    });
+
+                    if (!isActive) {
+                        item.classList.add('active');
+                        if(answer) answer.style.maxHeight = answer.scrollHeight + 'px';
+                    }
+                };
+
                 document.getElementById('row-password').onclick = () => togglePrivacyView('password'); document.getElementById('row-phone').onclick = () => togglePrivacyView('phone');
                 const editBtn = document.getElementById('btn-edit-profile'); const saveActions = document.getElementById('save-actions'); const editPicBtn = document.getElementById('edit-pic-btn'); const stName = document.getElementById('st-name'); const stAge = document.getElementById('st-age'); const ageMinus = document.getElementById('age-minus'); const agePlus = document.getElementById('age-plus');
-                editBtn.onclick = () => { const isEditing = editBtn.textContent === 'Cancel'; if (isEditing) { editBtn.textContent = 'Edit'; saveActions.style.display = 'none'; editPicBtn.style.display = 'none'; stName.disabled = true; stAge.disabled = true; ageMinus.disabled = true; agePlus.disabled = true; loadData(); } else { editBtn.textContent = 'Cancel'; saveActions.style.display = 'block'; editPicBtn.style.display = 'flex'; stName.disabled = false; stAge.disabled = false; ageMinus.disabled = false; agePlus.disabled = false; stName.focus(); } };
-                ageMinus.onclick = () => { stAge.value = Math.max(0, parseInt(stAge.value) - 1); }; agePlus.onclick = () => { stAge.value = Math.min(120, parseInt(stAge.value) + 1); };
-                async function loadData() { const name = Auth.getUserName() || ''; const email = localStorage.getItem('user_email') || ''; const phone = localStorage.getItem('user_phone') || ''; const age = localStorage.getItem('user_age') || '0'; document.getElementById('st-name').value = name; document.getElementById('st-email').value = email; document.getElementById('st-phone-display').value = phone; document.getElementById('st-age').value = age; document.getElementById('profile-name-display').textContent = name; document.getElementById('profile-email-display').textContent = email; }
-                loadData();
-                document.getElementById('form-profile').onsubmit = async (e) => { e.preventDefault(); const btn = document.getElementById('btn-save-profile'); try { btn.disabled = true; const res = await API.updateProfile(userId, stName.value, document.getElementById('st-email').value, localStorage.getItem('user_phone'), stAge.value); if (res.status === 'success') { localStorage.setItem('user_name', stName.value); localStorage.setItem('user_age', stAge.value); showSettingsAlert('profile', 'Profile updated successfully', 'success'); editBtn.click(); loadData(); } else { showSettingsAlert('profile', res.message || 'Update failed', 'error'); } } catch (e) { showSettingsAlert('profile', 'Network error', 'error'); } finally { btn.disabled = false; } };
-                document.getElementById('form-password').onsubmit = async (e) => { e.preventDefault(); const oldPw = document.getElementById('st-old-pw').value; const newPw = document.getElementById('st-new-pw').value; if (newPw !== document.getElementById('st-confirm-pw').value) return showSettingsAlert('password', 'Passwords do not match', 'error'); try { const res = await API.changePassword(userId, oldPw, newPw); if (res.status === 'success') { showSettingsAlert('password', 'Password updated!', 'success'); e.target.reset(); } else showSettingsAlert('password', res.message, 'error'); } catch (e) { showSettingsAlert('password', 'Error updating password', 'error'); } };
-                document.getElementById('btn-save-phone').onclick = async () => { const phone = document.getElementById('st-phone').value.trim(); if (phone.length !== 10 || !/^[6-9]\d{9}$/.test(phone)) return showSettingsAlert('phone', 'Invalid Indian phone number', 'error'); try { const res = await API.updatePhone(userId, phone); if (res.status === 'success') { localStorage.setItem('user_phone', phone); showSettingsAlert('phone', 'Phone updated!', 'success'); loadData(); } else showSettingsAlert('phone', res.message, 'error'); } catch (e) { showSettingsAlert('phone', 'Error updating phone', 'error'); } };
-                async function loadAchievements() {
+                editBtn.onclick = () => {
+                    const isEditing = editBtn.textContent === 'Cancel';
+                    if (isEditing) {
+                        editBtn.textContent = 'Edit';
+                        saveActions.style.display = 'none';
+                        editPicBtn.style.display = 'none';
+                        document.getElementById('photo-options-menu').style.display = 'none';
+                        stName.disabled = true;
+                        stAge.disabled = true;
+                        ageMinus.disabled = true;
+                        agePlus.disabled = true;
+                        loadData();
+                    } else {
+                        editBtn.textContent = 'Cancel';
+                        saveActions.style.display = 'block';
+                        editPicBtn.style.display = 'flex';
+                        stName.disabled = false;
+                        stAge.disabled = false;
+                        ageMinus.disabled = false;
+                        agePlus.disabled = false;
+                        stName.focus();
+                    }
+                };
+
+                const picTrigger = document.getElementById('profile-pic-trigger');
+                const photoMenu = document.getElementById('photo-options-menu');
+                const fileInput = document.getElementById('profile-file-input');
+                const cameraModal = document.getElementById('camera-modal');
+                const cameraPreview = document.getElementById('camera-preview');
+                const captureCanvas = document.getElementById('capture-canvas');
+                let cameraStream = null;
+
+                picTrigger.onclick = (e) => {
+                    if (editBtn.textContent === 'Cancel') {
+                        photoMenu.style.display = photoMenu.style.display === 'none' ? 'block' : 'none';
+                        e.stopPropagation();
+                    }
+                };
+
+                window.onclick = () => { if(photoMenu) photoMenu.style.display = 'none'; };
+
+                // Take Photo -> open getUserMedia camera
+                document.getElementById('opt-take-photo').onclick = async (e) => {
+                    e.stopPropagation();
+                    photoMenu.style.display = 'none';
                     try {
-                        const [resAch, resProg] = await Promise.all([API.getAchievements(userId), API.getProgress(userId)]);
+                        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+                        cameraPreview.srcObject = cameraStream;
+                        cameraModal.style.display = 'flex';
+                    } catch (err) {
+                        if (err.name === 'NotAllowedError') {
+                            showSettingsAlert('profile', '❌ Camera access denied. Please allow camera in your browser settings.', 'error');
+                        } else if (err.name === 'NotFoundError') {
+                            showSettingsAlert('profile', '❌ No camera found on this device.', 'error');
+                        } else {
+                            showSettingsAlert('profile', '❌ Could not access camera: ' + err.message, 'error');
+                        }
+                    }
+                };
+
+                let pendingPhotoFile = null;
+                let pendingRemove = false;
+
+                // Capture photo from camera stream
+                document.getElementById('btn-capture').onclick = () => {
+                    captureCanvas.width = cameraPreview.videoWidth;
+                    captureCanvas.height = cameraPreview.videoHeight;
+                    captureCanvas.getContext('2d').drawImage(cameraPreview, 0, 0);
+                    captureCanvas.toBlob(async (blob) => {
+                        stopCamera();
+                        const file = new File([blob], 'camera_photo.jpg', { type: 'image/jpeg' });
+                        await handleUpload(file);
+                    }, 'image/jpeg', 0.92);
+                };
+
+                document.getElementById('btn-cancel-camera').onclick = () => stopCamera();
+
+                function stopCamera() {
+                    if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; }
+                    cameraModal.style.display = 'none';
+                }
+
+                document.getElementById('opt-choose-device').onclick = () => fileInput.click();
+                document.getElementById('opt-remove-photo').onclick = async () => {
+                    const userId = localStorage.getItem('user_id');
+                    try {
+                        const res = await API.removeProfilePicture(userId);
+                        if (res.status === 'success') {
+                            localStorage.removeItem('profileImage');
+                            localStorage.setItem('isCustomProfile', 'false');
+                            
+                            // Instant UI Update
+                            const picImg = document.getElementById('user-profile-img');
+                            const defaultSvg = document.getElementById('default-avatar');
+                            if (picImg) {
+                                picImg.style.display = 'none';
+                                picImg.src = '';
+                            }
+                            if (defaultSvg) defaultSvg.style.display = 'flex';
+                            
+                            photoMenu.style.display = 'none';
+                            showSettingsAlert('profile', 'Profile picture removed', 'success');
+                            
+                            // Sync globally
+                            if (typeof updateGlobalUI === 'function') {
+                                updateGlobalUI({ profile_picture: null });
+                            }
+                            
+                            // Check menu visibility
+                            updateRemoveOptionVisibility();
+                        }
+                    } catch (err) {
+                        showSettingsAlert('profile', '❌ Error removing photo: ' + err.message, 'error');
+                    }
+                };
+
+                const handleUpload = async (fileOrInput) => {
+                    const file = (fileOrInput instanceof File) ? fileOrInput : fileOrInput.files[0];
+                    if (!file) return;
+
+                    const userId = localStorage.getItem('user_id');
+                    try {
+                        photoMenu.style.display = 'none';
+                        // 1. Instant Local Preview
+                        const picImg = document.getElementById('user-profile-img');
+                        const defaultSvg = document.getElementById('default-avatar');
+                        if (picImg) {
+                            picImg.onload = () => {
+                                picImg.style.display = 'block';
+                                if (defaultSvg) defaultSvg.style.display = 'none';
+                            };
+                            picImg.src = URL.createObjectURL(file);
+                        }
+
+                        // 2. Upload in Background
+                        try {
+                            const resPic = await API.uploadProfilePicture(userId, file);
+                            if (resPic.status === 'success') {
+                                const newUrl = resPic.profile_picture_url;
+                                localStorage.setItem('profileImage', newUrl);
+                                localStorage.setItem('isCustomProfile', 'true');
+                                
+                                // 3. Refresh and Sync
+                                if (typeof refreshUserProfile === 'function') await refreshUserProfile();
+                                if (typeof updateGlobalUI === 'function') {
+                                    updateGlobalUI({ profile_picture: newUrl });
+                                }
+                                
+                                showSettingsAlert('profile', 'Profile picture updated successfully', 'success');
+                                updateRemoveOptionVisibility();
+                                window.dispatchEvent(new CustomEvent('statsUpdated'));
+                            }
+                        } catch (err) {
+                            showSettingsAlert('profile', '❌ Error uploading photo: ' + err.message, 'error');
+                            loadData(); // Revert to current saved state on error
+                        }
+                    } catch (err) {
+                        showSettingsAlert('profile', '❌ Error uploading photo: ' + err.message, 'error');
+                    }
+                };
+
+                fileInput.onchange = () => handleUpload(fileInput);
+                ageMinus.onclick = () => { stAge.value = Math.max(0, parseInt(stAge.value) - 1); }; agePlus.onclick = () => { stAge.value = Math.min(120, parseInt(stAge.value) + 1); };
+                async function loadData() {
+                    const name = Auth.getUserName() || '';
+                    const email = localStorage.getItem('user_email') || '';
+                    const phone = localStorage.getItem('user_phone') || '';
+                    const age = localStorage.getItem('user_age') || '0';
+                    const picUrl = localStorage.getItem('profileImage');
+                    const isCustom = localStorage.getItem('isCustomProfile') === 'true';
+                    
+                    document.getElementById('st-name').value = name;
+                    document.getElementById('st-email').value = email;
+                    document.getElementById('st-phone-display').value = phone;
+                    document.getElementById('st-age').value = age;
+
+                    const picImg = document.getElementById('user-profile-img');
+                    const defaultSvg = document.getElementById('default-avatar');
+                    const removeOpt = document.getElementById('opt-remove-photo');
+                    const BASE = (typeof window.BASE_URL !== 'undefined') ? window.BASE_URL : 'http://10.196.124.173:5000/';
+                    
+                    if (picUrl && picUrl !== 'null' && picUrl !== 'undefined' && isCustom && picImg) {
+                        const fullUrl = picUrl.startsWith('http') ? picUrl : (BASE + (picUrl.startsWith('/') ? picUrl.slice(1) : picUrl));
+                        picImg.onload = () => {
+                            if (defaultSvg) defaultSvg.style.display = 'none';
+                        };
+                        picImg.onerror = () => {
+                            picImg.style.display = 'none';
+                            if (defaultSvg) defaultSvg.style.display = 'flex';
+                        };
+                        picImg.src = fullUrl;
+                        picImg.style.display = 'block';
+                        if (removeOpt) { removeOpt.style.display = 'flex'; removeOpt.style.borderTop = '1px solid #f1f5f9'; }
+                    } else {
+                        localStorage.removeItem('profileImage');
+                        localStorage.setItem('isCustomProfile', 'false');
+                        if(picImg) { picImg.style.display = 'none'; picImg.src = ''; }
+                        if (defaultSvg) defaultSvg.style.display = 'flex';
+                        if (removeOpt) removeOpt.style.display = 'none';
+                    }
+                }
+                loadData();
+                document.getElementById('form-profile').onsubmit = async (e) => {
+                    e.preventDefault();
+                    const btn = document.getElementById('btn-save-profile');
+                    try {
+                        btn.disabled = true;
+                        showSettingsAlert('profile', 'Updating profile...', 'info');
+
+                        // 1. Update Profile Info (Photo handled immediately now)
+                        const res = await API.updateProfile(userId, stName.value, document.getElementById('st-email').value, localStorage.getItem('user_phone'), stAge.value);
+                        if (res.status === 'success') {
+                            localStorage.setItem('user_name', stName.value);
+                            localStorage.setItem('user_age', stAge.value);
+                            showSettingsAlert('profile', 'Profile updated successfully!', 'success');
+                            
+                            editBtn.click(); // Exit edit mode
+                            if (typeof refreshUserProfile === 'function') await refreshUserProfile();
+                            loadData(); // This will sync everything
+                            
+                            // Also update global UI
+                            if (typeof refreshUserProfile === 'function') await refreshUserProfile();
+                            if (typeof updateGlobalUI === 'function') {
+                                updateGlobalUI({
+                                    name: stName.value,
+                                    email: document.getElementById('st-email').value,
+                                    age: stAge.value
+                                });
+                            }
+                            
+                            window.dispatchEvent(new CustomEvent('statsUpdated', { detail: { userId } }));
+                        } else {
+                            showSettingsAlert('profile', res.message || 'Update failed', 'error');
+                        }
+                    } catch (e) {
+                        showSettingsAlert('profile', 'Error saving profile', 'error');
+                        console.error(e);
+                    } finally {
+                        btn.disabled = false;
+                    }
+                };
+
+                document.getElementById('form-password').onsubmit = async (e) => { e.preventDefault(); const oldPw = document.getElementById('st-old-pw').value; const newPw = document.getElementById('st-new-pw').value; if (newPw !== document.getElementById('st-confirm-pw').value) return showSettingsAlert('password', 'Passwords do not match.', 'error'); const hasUpperCase = /[A-Z]/.test(newPw); const hasNumber = /[0-9]/.test(newPw); const hasSpecialChar = /[^A-Za-z0-9]/.test(newPw); if (newPw.length < 8 || !hasUpperCase || !hasNumber || !hasSpecialChar) return showSettingsAlert('password', 'Password must be at least 8 characters long and include at least one uppercase letter, one number, and one special character.', 'error'); if (oldPw === newPw) return showSettingsAlert('password', 'New password cannot be same as old password', 'error'); try { showSettingsAlert('password', 'Updating password...', 'info'); const res = await API.changePassword(userId, oldPw, newPw); if (res.status === 'success') { showSettingsAlert('password', 'Password updated!', 'success'); e.target.reset(); } else showSettingsAlert('password', res.message, 'error'); } catch (e) { showSettingsAlert('password', 'Error updating password', 'error'); } };
+
+                document.getElementById('btn-save-phone').onclick = async () => { const phone = document.getElementById('st-phone').value.trim(); if (phone.length !== 10 || !/^[6-9]\d{9}$/.test(phone)) return showSettingsAlert('phone', 'Please enter a valid phone number', 'error'); try { const res = await API.updatePhone(userId, phone); if (res.status === 'success') { localStorage.setItem('user_phone', phone); showSettingsAlert('phone', 'Phone updated!', 'success'); loadData(); } else showSettingsAlert('phone', res.message, 'error'); } catch (e) { showSettingsAlert('phone', 'Error updating phone', 'error'); } };
+
+                async function loadAchievements() {
+                    // Fetch Progress
+                    try {
+                        const resProg = await API.getProgress(userId);
                         if (resProg.status === 'success') {
                             const prog = resProg;
                             const accuracy = prog.overall_accuracy || 0;
@@ -1249,7 +1920,12 @@
                             document.getElementById('txt-words').textContent = `${words}/100`;
                             document.getElementById('txt-sessions').textContent = `${sessions}/30`;
                         }
-                        if (resAch.status === 'success' && resAch.achievements) {
+                    } catch (e) { console.error('Progress sync error in settings', e); }
+
+                    // Fetch Achievements
+                    try {
+                        const resAch = await API.getAchievements(userId);
+                        if (resAch && resAch.status === 'success' && resAch.achievements) {
                             const data = resAch.achievements;
                             const hasFirstStep = data.first_session_date ? 1 : 0;
                             document.getElementById('achievement-first-steps').textContent = hasFirstStep ? `Unlocked: ${data.first_session_date}` : '0/1';
@@ -1257,8 +1933,11 @@
                             updatePB('perfect', hasPerfect ? 1 : 0, 1);
                             document.getElementById('txt-perfect').textContent = hasPerfect ? '1/1' : '0/1';
                         }
-                    } catch (e) { console.error('Achievements sync error', e); }
+                    } catch (e) { console.error('Achievements sync error in settings', e); }
                 }
+                loadAchievements();
+                window.addEventListener('statsUpdated', loadAchievements);
+                
                 function updatePB(id, val, goal) { const pct = Math.min(100, (val / goal) * 100); document.getElementById(`pb-${id}`).style.width = `${pct}%`; }
                 function showSettingsAlert(view, msg, type) { 
                     const alert = document.getElementById(`alert-${view}`); 
@@ -1268,6 +1947,15 @@
                     alert.style.display = 'block'; 
                     alert.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     setTimeout(() => { if(alert) alert.style.display = 'none'; }, 3000); 
+                }
+
+                function updateRemoveOptionVisibility() {
+                    const picUrl = localStorage.getItem('profileImage');
+                    const isCustom = localStorage.getItem('isCustomProfile') === 'true';
+                    const removeOpt = document.getElementById('opt-remove-photo');
+                    if (removeOpt) {
+                        removeOpt.style.display = (picUrl && picUrl !== 'null' && picUrl !== 'undefined') ? 'flex' : 'none';
+                    }
                 }
             })();
         </script>
@@ -1285,7 +1973,8 @@
         <div class="main-wrapper">
             <main class="main-content">
                 <header class="page-header" style="display: flex; align-items: center; gap: 20px;">
-                    <button class="back-btn" onclick="window.Router.navigate('training')">
+                    <button class="back-btn" onclick="window.history.back()">
+
                         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
                     </button>
                     <div><h1 id="categoryTitle" style="font-size: 1.8rem; font-weight: 800; color: var(--primary-dark);">Exercises</h1><p id="categoryDesc" style="color: var(--text-muted);">Select an exercise to begin your session.</p></div>
@@ -1322,13 +2011,20 @@
     <template id="tpl-practice">
         <style>
             .practice-shell { 
-                min-height: calc(100vh - 80px); 
-                padding: 40px 20px; 
+                width: 100%;
+                max-width: 1000px;
+                margin: 0 auto;
+                min-height: 500px;
+                padding: 60px 20px; 
                 display: flex; 
                 flex-direction: column; 
                 align-items: center; 
                 background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
                 color: white;
+                border-radius: 32px;
+                position: relative;
+                overflow: hidden;
+                box-shadow: 0 20px 50px rgba(99, 102, 241, 0.2);
             }
             .exercise-header { width: 100%; max-width: 800px; display: flex; flex-direction: column; gap: 24px; margin-bottom: 40px; }
             .header-nav { display: flex; align-items: center; justify-content: space-between; position: relative; }
@@ -1340,16 +2036,22 @@
             .progress-bar-fill { height: 100%; width: 0%; background: white; transition: width 0.3s ease; }
             .progress-text { font-weight: 700; font-size: 0.9rem; min-width: 40px; }
 
-            .instruction-card, .practice-card { 
+            .instruction-card, .practice-card, .result-section, .complete-card, .analyzing-card { 
                 background: white; 
                 border-radius: 32px; 
                 padding: 40px 32px; 
                 width: 100%; 
                 max-width: 500px; 
+                min-height: 400px;
                 box-shadow: 0 20px 40px rgba(0,0,0,0.15); 
                 color: var(--text-main);
                 text-align: center;
                 display: none;
+                flex-direction: column;
+                justify-content: center;
+                margin: 0 auto 32px;
+                position: relative;
+                z-index: 10;
             }
 
             .mic-circle {
@@ -1367,17 +2069,17 @@
             #btnTapToRecord svg { width: 40px; height: 40px; }
             #btnTapToRecord span { font-weight: 700; font-size: 1.2rem; }
 
-            .recording-ui { display: none; margin-top: 24px; text-align: center; }
-            .recording-mic { width: 80px; height: 80px; background: #fee2e2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: #ef4444; animation: pulse-red 1.5s infinite; }
-            .status-text { color: var(--primary); font-style: italic; font-weight: 600; margin-bottom: 12px; }
+            .recording-ui { display: none; margin-top: 0; text-align: center; flex-direction: column; height: 100%; justify-content: center; }
+            .recording-mic { width: 100px; height: 100px; background: #FFF1F2; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: #EF4444; }
+            .status-text { color: var(--text-muted); font-style: italic; font-weight: 500; margin-bottom: 20px; font-size: 1.1rem;}
             
-            .waveform { display: flex; justify-content: center; align-items: center; gap: 4px; height: 40px; margin-bottom: 24px; }
-            .wave-bar { width: 4px; height: 10px; background: var(--primary-light); border-radius: 2px; }
+            .waveform { display: flex; justify-content: center; align-items: center; gap: 6px; height: 30px; margin-bottom: 32px; }
+            .wave-bar { width: 5px; height: 10px; background: #3B82F6; border-radius: 2px; }
 
-            .result-section { display: none; margin-top: 24px; }
-            .score-text { font-size: 2.5rem; font-weight: 800; color: var(--text-main); margin-bottom: 8px; }
-            .you-said { font-weight: 700; color: var(--primary); margin-bottom: 12px; font-size: 1.1rem; }
-            .feedback-msg { color: var(--text-muted); margin-bottom: 24px; line-height: 1.5; font-size: 0.9rem; }
+            .score-text { font-size: 2.5rem; font-weight: 900; color: #000; margin-bottom: 4px; }
+            .you-said { color: #000; font-weight: 800; font-size: 1.25rem; margin-bottom: 8px; }
+            .feedback-msg { font-size: 1rem; line-height: 1.5; color: #64748b; margin-bottom: 32px; font-weight: 500;}
+
 
             @keyframes pulse-red { 
                 0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); } 
@@ -1385,20 +2087,35 @@
                 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); } 
             }
 
-            .loader-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.8); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 100; flex-direction: column; gap: 20px; }
-            .spinner { width: 60px; height: 60px; border: 5px solid #e2e8f0; border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; }
+            #analyzingPhase, #resultSection, #instructionPhase, #practicePhase, #completePhase { 
+                margin-top: 20px !important; 
+            }
+            .sweep-spinner { 
+                width: 60px; height: 60px; border-radius: 50%; 
+                background: conic-gradient(#4F46E5, #818CF8, transparent); 
+                -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 0);
+                mask: radial-gradient(farthest-side, transparent calc(100% - 8px), #000 0);
+                animation: spin 1s linear infinite;
+                margin: 0 auto 20px;
+            }
             @keyframes spin { to { transform: rotate(360deg); } }
-
             #btnNextWord, #btnBackToTraining { margin-top: 12px; }
         </style>
 
-        <div class="practice-shell">
-            <div class="exercise-header">
-                <div class="header-nav">
-                    <button class="back-session-btn" id="exitSessionBtn">
+        <div class="main-wrapper">
+            <main class="main-content">
+                <header class="page-header" style="margin-bottom: 32px;">
+                    <h1 style="font-size: 2.25rem; font-weight: 800; color: var(--primary-dark);">Speech Training</h1>
+                    <p style="color: var(--text-muted);">Choose an exercise to practice. AI will analyze your pronunciation in real-time.</p>
+                </header>
+
+                <div class="practice-shell">
+                    <div class="exercise-header" style="margin-bottom: 30px;">
+                        <div class="header-nav">
+                            <button class="back-session-btn" id="exitSessionBtn" style="color: white;">
                         <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3"><polyline points="15 18 9 12 15 6"></polyline></svg>
                     </button>
-                    <span class="header-title-text" id="practiceTitle">Basic Vowel Sounds</span>
+                    <span class="header-title-text" id="practiceTitle" style="color: white; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; font-size: 0.9rem;">Practice Session</span>
                 </div>
 
                 <div class="progress-container">
@@ -1442,7 +2159,7 @@
                         <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
                     </div>
                     <p class="status-text" id="recordingStatus">Speak now...</p>
-                    <div class="waveform">
+                    <div class="waveform" id="waveformContainer">
                         <div class="wave-bar" style="height: 15px;"></div>
                         <div class="wave-bar" style="height: 25px;"></div>
                         <div class="wave-bar" style="height: 40px;"></div>
@@ -1450,53 +2167,72 @@
                         <div class="wave-bar" style="height: 35px;"></div>
                         <div class="wave-bar" style="height: 15px;"></div>
                         <div class="wave-bar" style="height: 25px;"></div>
+                        <div class="wave-bar" style="height: 18px;"></div>
+                        <div class="wave-bar" style="height: 30px;"></div>
                     </div>
-                    <button class="btn-primary" style="background: #ef4444; width: 100%; border-radius: 12px;" id="btnStopRecord">Stop & Finish</button>
-                </div>
-
-                <div class="result-section" id="resultSection">
-                    <div style="width: 60px; height: 60px; background: #dcfce7; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: #16a34a;">
-                        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    <div style="display: flex; gap: 16px; margin-top: 16px; width: 100%;">
+                        <button class="btn-primary" style="flex: 1; height: 80px; background: #FACC15; border: none; color: white; border-radius: 20px; font-weight: 800; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; gap: 10px;" id="btnPauseResume">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                            <span id="pauseBtnText">Pause</span>
+                        </button>
+                        <button class="btn-primary" style="flex: 1; height: 80px; background: #EF4444; border: none; color: white; border-radius: 20px; font-weight: 800; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; gap: 10px;" id="btnStopRecord">
+                            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="9 12 11 14 15 10"></polyline></svg>
+                            <span>Stop &<br>Finish</span>
+                        </button>
                     </div>
-                    <div class="score-text" id="itemScore">Accuracy: 0%</div>
-                    <div class="you-said" id="itemTranscript">You Said: ...</div>
-                    <p class="feedback-msg" id="itemFeedback">Excellent! Your pronunciation is very clear.</p>
-                    <button class="btn-primary" id="btnNextWord" style="width: 100%;">Next Word ›</button>
-                    <button class="btn-primary" id="btnFinishExercise" style="width: 100%; display: none;">Finish Exercise</button>
-                    <button class="btn-outline" id="btnTryAgain" style="width: 100%; margin-top: 12px; border-color: var(--primary); color: var(--primary);">Try Again</button>
                 </div>
             </div>
+
+            <div class="analyzing-card" id="analyzingPhase">
+                <div class="sweep-spinner"></div>
+                <h3 style="color: #000; font-weight: 800; font-size: 1.5rem; margin-bottom: 8px;">Analyzing...</h3>
+                <p style="color: #64748b; font-size: 0.95rem; font-weight: 500;">AI is evaluating your pronunciation</p>
+            </div>
+
+            <div class="result-section" id="resultSection">
+                <div style="width: 80px; height: 80px; background: #22c55e15; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; color: #22c55e;">
+                    <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="3.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </div>
+                <div class="score-text" id="itemScore">Accuracy: 0%</div>
+                <div class="you-said" id="itemTranscript">You Said: ...</div>
+                
+                <p class="feedback-msg" id="itemFeedback">No speech detected. Please try again.</p>
+
+                <button class="btn-primary" id="btnNextWord" style="width: 100%; background: #6366f1; color: white; border: none; border-radius: 12px; padding: 16px; font-weight: 700; font-size: 1.1rem; margin-bottom: 12px; display: block;">Next Word ›</button>
+                <button class="btn-primary" id="btnFinishExercise" style="width: 100%; display: none; background: #6366f1; color: white; border: none; border-radius: 12px; padding: 16px; font-weight: 700; font-size: 1.1rem; margin-bottom: 12px;">Finish Exercise</button>
+                
+                <button class="btn-outline" id="btnTryAgain" style="width: 100%; background: white; border: 2px solid #6366f1; color: #6366f1; border-radius: 12px; padding: 16px; font-weight: 700; font-size: 1.1rem;">Try Again</button>
+            </div>
+
 
             <!-- Phase 3: Exercise Complete -->
-            <div class="instruction-card" id="completePhase">
-                <div style="width: 100px; height: 100px; background: #fef3c7; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; color: #f59e0b; position: relative; border: 4px solid white; box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.1);">
-                    <svg viewBox="0 0 24 24" width="50" height="50" fill="currentColor"><path d="M21 7h-2V5c0-1.1-.9-2-2-2H7c-1.1 0-2 .9-2 2v2H3c-1.1 0-2 .9-2 2v2c0 2.61 1.67 4.83 4 5.66V17c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2v-2.34c2.33-.83 4-3.05 4-5.66V9c0-1.1-.9-2-2-2zM7 5h10v2H7V5zm10 12H7v-2h10v2zm3-6c0 1.3-.84 2.4-2 2.82V9h2v2zM4 13.82C2.84 13.4 2 12.3 2 11V9h2v4.82z"/></svg>
+            <div class="complete-card" id="completePhase">
+                <div class="mic-circle" style="background: #FEF3C7; width: 100px; height: 100px; box-shadow: 0 8px 16px rgba(245, 158, 11, 0.2);">
+                    <i class="fas fa-trophy" style="font-size: 50px; color: #F59E0B;"></i>
                 </div>
-                <h2 style="font-weight: 800; font-size: 1.75rem; color: var(--text-main); margin-bottom: 8px;">Exercise Complete!</h2>
-                <p style="color: var(--text-muted); margin-bottom: 32px;">Great work on completing this session</p>
+                <h3 style="color: #000; font-weight: 800; font-size: 1.8rem; margin-top: 20px; margin-bottom: 8px;">Exercise Complete!</h3>
+                <p style="color: #64748b; font-size: 1rem; margin-bottom: 30px;">Great work on completing this session</p>
                 
-                <div style="background: #f8fafc; border-radius: 20px; padding: 24px; display: flex; gap: 20px; border: 1px solid var(--border-color); margin-bottom: 32px;">
-                    <div style="flex: 1; text-align: center;">
-                        <p style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Avg. Accuracy</p>
-                        <div style="font-size: 1.75rem; font-weight: 800; color: var(--text-main);" id="finalAvgAccuracy">0%</div>
+                <div style="background: white; border: 1px solid #eef2ff; border-radius: 24px; padding: 24px; display: flex; justify-content: space-around; margin-bottom: 30px; width: 100%; box-shadow: 0 4px 12px rgba(0,0,0,0.03);">
+                    <div style="flex: 1;">
+                        <p style="color: #64748b; font-size: 0.8rem; text-transform: uppercase; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.05em;">Average Accuracy</p>
+                        <p id="finalAvgAccuracy" style="font-size: 2rem; font-weight: 800; color: #6366f1; margin: 0;">0%</p>
                     </div>
-                    <div style="width: 1px; background: #e2e8f0;"></div>
-                    <div style="flex: 1; text-align: center;">
-                        <p style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Words Practiced</p>
-                        <div style="font-size: 1.75rem; font-weight: 800; color: var(--text-main);" id="finalWordsPracticed">0</div>
+                    <div style="width: 1px; background: #eef2ff; margin: 0 10px;"></div>
+                    <div style="flex: 1;">
+                        <p style="color: #64748b; font-size: 0.8rem; text-transform: uppercase; font-weight: 700; margin-bottom: 8px; letter-spacing: 0.05em;">Words Practiced</p>
+                        <p id="finalWordsPracticed" style="font-size: 2rem; font-weight: 800; color: #10b981; margin: 0;">0</p>
                     </div>
                 </div>
 
-                <button class="btn-primary" id="btnBackToTraining" style="width: 100%; padding: 16px;">Back to Training</button>
-                <button class="btn-outline" onclick="window.location.reload()" style="width: 100%; margin-top: 12px; padding: 16px;">Practice Again</button>
+                <button class="btn-primary" id="btnBackToTraining" style="width: 100%; padding: 18px; border-radius: 16px; margin-bottom: 12px; font-weight: 800; background: #6366f1; color: white; border: none; box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3); transition: all 0.2s;">Back to Training</button>
+                <button class="btn-outline" id="btnPracticeAgain" style="width: 100%; padding: 18px; border-radius: 16px; border: 2px solid #6366f1; color: #6366f1; background: transparent; font-weight: 800; transition: all 0.2s;">Practice Again</button>
             </div>
-        </div>
 
-        <div class="loader-overlay" id="analyzingLoader">
-            <div class="spinner"></div>
-            <h3 style="font-weight: 800; color: var(--text-main); font-size: 1.25rem;">Analyzing...</h3>
-            <p style="color: var(--text-muted);">AI is evaluating your pronunciation</p>
+
         </div>
+    </main>
+</div>
 
         <script src="../js/practice.js"></script>
     </template>
@@ -1512,7 +2248,8 @@
         </style>
         <div class="main-wrapper">
             <main class="main-content">
-                <header class="page-header" style="display: flex; align-items: center; gap: 20px;"><button class="back-btn" onclick="window.Router.navigate('settings')"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg></button><div><h1 style="font-size: 1.8rem; font-weight: 800; color: var(--primary-dark);">Your Achievements</h1><p style="color: var(--text-muted);">Unlock milestones as you progress in your training.</p></div></header>
+                <header class="page-header" style="display: flex; align-items: center; gap: 20px;"><button class="back-btn" onclick="window.history.back()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg></button><div><h1 style="font-size: 1.8rem; font-weight: 800; color: var(--primary-dark);">Your Achievements</h1><p style="color: var(--text-muted);">Unlock milestones as you progress in your training.</p></div></header>
+
                 <div class="badge-grid" id="badgeGrid"><div style="text-align: center; padding: 40px; color: var(--text-muted);">Loading badges...</div></div>
             </main>
         </div>
@@ -1530,104 +2267,6 @@
                         const isUnlocked = achievements.some(a => a.id === badge.id || a.title === badge.title); const card = document.createElement('div'); card.className = `glass-card badge-card ${isUnlocked ? 'unlocked' : ''}`;
                         card.innerHTML = `<span class="badge-icon">${badge.icon}</span><h4 class="badge-title">${badge.title}</h4><p class="badge-desc">${badge.desc}</p>`; container.appendChild(card);
                     });
-                }
-            })();
-        </script>
-    </template>
-
-    <template id="tpl-chatbot">
-        <style>
-            .chat-container { display: flex; flex-direction: column; height: calc(100vh - 180px); max-width: 900px; margin: 0 auto; }
-            .chat-messages { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 16px; }
-            .message { max-width: 80%; padding: 16px 20px; border-radius: 20px; font-size: 0.95rem; line-height: 1.5; }
-            .msg-bot { align-self: flex-start; background: white; color: var(--text-main); border-bottom-left-radius: 4px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
-            .msg-user { align-self: flex-end; background: var(--primary-gradient); color: white; border-bottom-right-radius: 4px; }
-            .chat-input-area { padding: 24px; display: flex; gap: 16px; align-items: center; }
-            .chat-input { flex: 1; padding: 16px 24px; border-radius: 16px; border: 1px solid var(--border-color); font-size: 1rem; outline: none; }
-        </style>
-        <div class="main-wrapper">
-            <main class="main-content">
-                <header class="page-header" style="display: flex; align-items: center; gap: 20px;">
-                    <button class="back-btn" onclick="window.history.back()">
-                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
-                    </button>
-                    <div>
-                        <h1 style="font-size: 2rem; font-weight: 800; color: var(--primary-dark);">SpeakWell AI Assistant</h1>
-                        <p style="color: var(--text-muted);">How can I help you with your speech journey today?</p>
-                    </div>
-                </header>
-                <div class="glass-card chat-container">
-                    <div class="chat-messages" id="chatMessages">
-                        <div class="message msg-bot">Hello! I'm your SpeakWell AI assistant. You can ask me about pronunciation tips, your progress, or how to use the app.</div>
-                    </div>
-                    <form class="chat-input-area" id="chatForm">
-                        <input type="text" id="userInput" class="chat-input" placeholder="Type your message here..." required>
-                        <button type="submit" class="btn-primary" id="btnSendChat" style="width: auto; padding: 0 32px; height: 54px;">Send</button>
-                    </form>
-                </div>
-            </main>
-        </div>
-        <script>
-            (function initChat() {
-                const chatMessages = document.getElementById('chatMessages');
-                const chatForm = document.getElementById('chatForm');
-                const userInput = document.getElementById('userInput');
-                const btnSend = document.getElementById('btnSendChat');
-
-
-                const SYSTEM_PROMPT = `You are an AI chatbot inside the SpeakWell platform. Your name: SpeakWell Assistant.
-PRIMARY RULE: You must ONLY respond to SpeakWell related topics (speech therapy, exercises, progress, stats, settings, etc.).
-GREETINGS: Respond warmly and ask how you can help.
-OUT-OF-SCOPE: If asked about non-app topics, reply precisely with: "Sorry, I am your SpeakWell Assistant and I can only answer questions related to this app."
-TONE: Friendly, Motivational, Supportive, Professional.`;
-
-                if(chatForm) {
-                    chatForm.onsubmit = async (e) => {
-                        e.preventDefault();
-                        const text = userInput.value.trim();
-                        if (!text) return;
-
-                        addMessage(text, 'user');
-                        userInput.value = '';
-                        userInput.disabled = true;
-                        btnSend.disabled = true;
-
-                        const model = "gemini-2.5-flash";
-                        
-                        try {
-                            const data = {
-                                contents: [{ 
-                                    parts: [{ text: `${SYSTEM_PROMPT}\n\nUser Question: ${text}` }] 
-                                }]
-                            };
-                            
-                            console.log(`Calling AI Assistant via backend proxy...`);
-                            const res = await API.chatWithGemini(model, data);
-                            
-                            if (res && res.candidates && res.candidates[0].content.parts[0].text) {
-                                addMessage(res.candidates[0].content.parts[0].text, 'bot');
-                            } else {
-                                const errMsg = res.message || (res.error ? res.error.message : "Invalid response from AI server");
-                                throw new Error(errMsg);
-                            }
-                        } catch (err) {
-                            console.error(`AI Assistant error:`, err);
-                            addMessage(`AI Error: ${err.message}. Please try again later.`, 'bot');
-                        }
-
-                        userInput.disabled = false;
-                        btnSend.disabled = false;
-                        userInput.focus();
-                    };
-                }
-
-                function addMessage(text, type) {
-                    if(!chatMessages) return;
-                    const msg = document.createElement('div');
-                    msg.className = `message msg-${type}`;
-                    msg.textContent = text;
-                    chatMessages.appendChild(msg);
-                    chatMessages.scrollTop = chatMessages.scrollHeight;
                 }
             })();
         </script>
@@ -1653,7 +2292,11 @@ TONE: Friendly, Motivational, Supportive, Professional.`;
                         localStorage.setItem('user_phone', user.phone_number);
                         localStorage.setItem('user_age', user.age);
                         if (user.profile_picture) {
-                            localStorage.setItem('user_profile_picture', user.profile_picture);
+                            localStorage.setItem('profileImage', user.profile_picture);
+                            localStorage.setItem('isCustomProfile', 'true');
+                        } else {
+                            localStorage.setItem('isCustomProfile', 'false');
+                            localStorage.removeItem('profileImage');
                         }
 
                         // Update global UI elements
@@ -1666,11 +2309,40 @@ TONE: Friendly, Motivational, Supportive, Professional.`;
                     console.error('Profile sync error:', error);
                 }
             };
+            
+            window.refreshAllStats = async function() {
+                const userId = Auth.getUserId();
+                if (!userId) return;
+                
+                console.log('Refreshing all user stats...');
+                try {
+                    // Sync profile first
+                    await refreshUserProfile();
+                    
+                    // Specific pages have their own init/stats logic that runs on 'pageLoaded'
+                    // but we can also trigger a custom event if they are already visible
+                    window.dispatchEvent(new CustomEvent('statsUpdated', { detail: { userId } }));
+                } catch (e) {
+                    console.error('Stats refresh error:', e);
+                }
+            };
 
             function updateGlobalUI(user) {
                 // Welcome message on home page
-                const welcomeEl = document.getElementById('welcomeUser');
-                if (welcomeEl) welcomeEl.textContent = `Welcome back, ${user.name.split(' ')[0]}!`;
+                const welcomeNameEl = document.getElementById('welcomeUserName');
+                if (welcomeNameEl) {
+                    welcomeNameEl.textContent = user.name.split(' ')[0];
+                }
+                
+                const greetingEl = document.getElementById('greetingMessage');
+                if (greetingEl) {
+                    const hour = new Date().getHours();
+                    let greeting = "Good Night!";
+                    if (hour < 12) greeting = "Good Morning!";
+                    else if (hour < 17) greeting = "Good Afternoon!";
+                    else if (hour < 21) greeting = "Good Evening!";
+                    greetingEl.textContent = greeting;
+                }
 
                 // Profile display in Settings (if tpl-settings is active)
                 const stNameDisp = document.getElementById('profile-name-display');
@@ -1691,17 +2363,81 @@ TONE: Friendly, Motivational, Supportive, Professional.`;
                 
                 const stPhoneInput = document.getElementById('st-phone-display');
                 if (stPhoneInput) stPhoneInput.value = user.phone_number;
+
+                // Sync profile picture
+                const picUrl = user.profile_picture || localStorage.getItem('profileImage');
+                const isCustom = localStorage.getItem('isCustomProfile') === 'true';
+                const BASE = (typeof window.BASE_URL !== 'undefined') ? window.BASE_URL : 'http://10.196.124.173:5000/';
+                
+                if (picUrl && picUrl !== 'null' && picUrl !== 'undefined') {
+                    const fullUrl = picUrl.startsWith('http') ? picUrl : (BASE + (picUrl.startsWith('/') ? picUrl.slice(1) : picUrl));
+                    
+                    // Home pic
+                    const homePicImg = document.getElementById('home-user-profile-img');
+                    const homeDefaultSvg = document.getElementById('home-default-avatar');
+                    if (homePicImg) {
+                        homePicImg.onload = () => {
+                            if (homeDefaultSvg) homeDefaultSvg.style.display = 'none';
+                        };
+                        homePicImg.onerror = () => {
+                            homePicImg.style.display = 'none';
+                            if (homeDefaultSvg) homeDefaultSvg.style.display = 'flex';
+                        };
+                        homePicImg.src = fullUrl;
+                        homePicImg.style.display = 'block';
+                    }
+
+                    // Settings pic
+                    const settingsPicImg = document.getElementById('user-profile-img');
+                    const settingsDefaultSvg = document.getElementById('default-avatar');
+                    if (settingsPicImg) {
+                        settingsPicImg.onload = () => {
+                            if (settingsDefaultSvg) settingsDefaultSvg.style.display = 'none';
+                        };
+                        settingsPicImg.onerror = () => {
+                            settingsPicImg.style.display = 'none';
+                            if (settingsDefaultSvg) settingsDefaultSvg.style.display = 'flex';
+                        };
+                        settingsPicImg.src = fullUrl;
+                        settingsPicImg.style.display = 'block';
+                    }
+                } else {
+                    localStorage.removeItem('profileImage');
+                    localStorage.setItem('isCustomProfile', 'false');
+                    ['home', 'settings'].forEach(page => {
+                        const img = document.getElementById(`${page === 'home' ? 'home-' : ''}user-profile-img`);
+                        const svg = document.getElementById(`${page === 'home' ? 'home-default-' : 'default-'}avatar`);
+                        if (img) {
+                            img.style.display = 'none';
+                            img.src = '';
+                            if (svg) svg.style.display = 'flex';
+                        }
+                    });
+                }
             }
 
-            // Sync on load
+            // Initial sync from cache (Optimistic UI)
+            (function initFromCache() {
+                const user = {
+                    name: localStorage.getItem('user_name') || 'User',
+                    email: localStorage.getItem('user_email') || '',
+                    phone_number: localStorage.getItem('user_phone') || '',
+                    age: localStorage.getItem('user_age') || '',
+                    profile_picture: localStorage.getItem('profileImage')
+                };
+                updateGlobalUI(user);
+            })();
+
+            // Sync with server on load
             window.addEventListener('DOMContentLoaded', () => {
                 refreshUserProfile();
             });
 
             // Also sync when the home page or settings page is loaded through the router
             window.addEventListener('pageLoaded', (e) => {
-                if (e.detail.page === 'home' || e.detail.page === 'settings') {
-                    refreshUserProfile();
+                const statsPages = ['home', 'settings', 'progress', 'training'];
+                if (statsPages.includes(e.detail.page)) {
+                    refreshAllStats();
                 }
             });
         })();
