@@ -87,8 +87,8 @@ class LoginActivity : AppCompatActivity() {
                                     editor.apply()
                                 }
 
-                                // Navigate to MainActivity
-                                val intent = Intent(this@LoginActivity, MainActivity::class.java)
+                                // Navigate to SubscriptionActivity after login
+                                val intent = Intent(this@LoginActivity, SubscriptionActivity::class.java)
                                 startActivity(intent)
                                 overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
                                 finish()

@@ -151,6 +151,11 @@
             android:windowSoftInputMode="adjustResize" />
 
         <receiver android:name=".receivers.DailyReminderReceiver" android:exported="false" />
+
+        <activity
+            android:name=".SubscriptionActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Speakwell" />
     </application>
 
 </manifest>
